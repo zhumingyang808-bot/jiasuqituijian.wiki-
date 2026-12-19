@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AffiliateLink from '../components/AffiliateLink.astro';
+import { BRANDS } from '../data/brands';
+import { getPlanMetrics } from '../data/plans';
+import { formatPerGb, formatYuan } from '../lib/pricing';
+
+const onetimeRows = BRANDS.flatMap((b) =>
+  b.plans
+    .filter((p) => p.billingCycle === 'onetime')
+    .map((plan) => ({
+      brand: b,
+      plan,
+      metrics: getPlanMetrics(plan),
+    }))
+);
+---
+
+<BaseLayout
+  title="不限时流量套餐加速器推荐｜一次性永久流量包汇总与单价核算"
+  description="汇总快狸狸王 100G/300G、极连云 600G、大佬云专线独享、光速云斯诺克 247G、U1S1 288G、灵猫 100G 等一次性不限时流量套餐。"
+  canonicalPath="/unlimited/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '加速器推荐', href: '/accelerator/' },
+    { name: '不限时流量套餐', href: '/unlimited/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <ol class="breadcrumbs">
+        <li><a href="/">首页</a></li>
+        <li><a href="/accelerator/">加速器推荐</a></li>
+        <li aria-current="page">不限时流量套餐</li>
+      </ol>
+
+      <span class="sig-tag sig-tag--orange">SCENARIO · ONE-TIME NO-EXPIRY</span>
+      <h1>不限时流量套餐推荐（一次性按量储备）</h1>
+
+      <div class="answer-box">
+        <span class="answer-box__label">核心结论 · ANSWER-FIRST</span>
+        <p>
+          一次性不限时流量包不按月重置，适合<strong>每月消耗低于 20GB 的轻度用户</strong>，或作为主力月付之外的<strong>应急备用订阅</strong>。本站收录 {onetimeRows.length} 档明确的一次性不限时方案，严格按总价 ÷ 总流量核算，不折算为月付价格。
+        </p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>品牌</th>
+              <th>不限时套餐名称</th>
+              <th>一次性总价</th>
+              <th>总流量</th>
+              <th>一次性每 GB 单价</th>
+              <th>线路与说明</th>
+              <th>入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {onetimeRows.map(({ brand, plan, metrics }) => (
+              <tr>
+                <td><a href={`/brands/${brand.slug}/`}><strong>{brand.name}</strong></a></td>
+                <td>{plan.name}</td>
+                <td class="mono" style="font-weight:800;color:var(--accent-action);">
+                  {formatYuan(metrics.effectivePrice ?? plan.originalPrice)}
+                  {plan.discountedPrice && (
+                    <div style="font-size:0.75rem;color:var(--ink-muted);font-weight:400;">
+                      原价 {formatYuan(plan.originalPrice)}
+                    </div>
+                  )}
+                </td>
+                <td class="mono">{plan.trafficGb ? `${plan.trafficGb} GB` : '见官网'}</td>
+                <td class="mono">{formatPerGb(metrics.pricePerGb)}</td>
+                <td>{plan.lineSpec}</td>
+                <td><AffiliateLink brandId={brand.id} label="前往官网" /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="table-hint">提示：左右滑动查看完整一次性套餐信息。</p>
+    </div>
+  </section>
+</BaseLayout>

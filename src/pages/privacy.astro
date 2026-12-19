@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="隐私政策｜加速器推荐（jiasuqituijian.wiki）"
+  description="说明加速器推荐静态网站的本地存储使用范围、外链跳转隐私保护与第三方服务边界。"
+  canonicalPath="/privacy/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '隐私政策', href: '/privacy/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <ol class="breadcrumbs">
+        <li><a href="/">首页</a></li>
+        <li aria-current="page">隐私政策</li>
+      </ol>
+
+      <span class="sig-tag">PRIVACY POLICY</span>
+      <h1>隐私政策</h1>
+
+      <div class="panel prose" style="max-width:none;">
+        <p>加速器推荐（jiasuqituijian.wiki）为纯静态内容与前端工具网站，不设用户注册系统，不主动收集手机号、邮箱、支付信息或个人身份资料。</p>
+        <h2>一、浏览器本地存储（LocalStorage）</h2>
+        <p>本站「多品牌横向对比器」仅在您的浏览器本地使用 <code>localStorage</code> 保存已勾选的品牌 ID，便于页面刷新后保留对比列表，相关数据不会上传至任何服务器。</p>
+        <h2>二、外部链接跳转保护</h2>
+        <p>所有指向第三方服务商官网的商业推广入口均配置 <code>rel="sponsored nofollow noopener noreferrer"</code>，可防止新标签页访问原页面上下文并减少来源地址泄露。进入第三方网站后，请查阅其各自的隐私条款。</p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

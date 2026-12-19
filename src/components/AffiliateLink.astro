@@ -1,0 +1,24 @@
+---
+import { AFFILIATE_REL, AFFILIATE_TARGET, getAffiliateEntry } from '../data/affiliate';
+
+interface Props {
+  brandId: string;
+  label?: string;
+  class?: string;
+  title?: string;
+}
+
+const { brandId, label = '前往官网', class: className = 'btn btn-primary btn-sm', title } = Astro.props;
+const entry = getAffiliateEntry(brandId);
+---
+
+<a
+  href={entry.url}
+  target={AFFILIATE_TARGET}
+  rel={AFFILIATE_REL}
+  class={className}
+  data-affiliate-brand={brandId}
+  title={title}
+>
+  <slot>{label}</slot>
+</a>

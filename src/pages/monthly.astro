@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandTable from '../components/BrandTable.astro';
+import { BRANDS } from '../data/brands';
+
+const monthlyBrands = BRANDS.filter((b) => b.hasMonthly);
+---
+
+<BaseLayout
+  title="月付加速器推荐｜低风险按月付费机场套餐大全（27 家实录）"
+  description="汇总全站支持按月订阅的网络加速与机场服务，适合首次测试本地宽带连通性、短期出差或拒绝长周期资金锁定的用户。"
+  canonicalPath="/monthly/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '加速器推荐', href: '/accelerator/' },
+    { name: '月付加速器', href: '/monthly/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <ol class="breadcrumbs">
+        <li><a href="/">首页</a></li>
+        <li><a href="/accelerator/">加速器推荐</a></li>
+        <li aria-current="page">月付加速器</li>
+      </ol>
+
+      <span class="sig-tag">SCENARIO · MONTHLY SUBSCRIPTION</span>
+      <h1>月付加速器推荐（共 {monthlyBrands.length} 家支持月付）</h1>
+
+      <div class="answer-box">
+        <span class="answer-box__label">核心结论 · ANSWER-FIRST</span>
+        <p>
+          对于首次购买某家服务商的读者，<strong>月付永远是风控最优的试水方式</strong>。只需 15–25 元即可在自己真实的家宽、公司网与手机 5G 环境下完成一整月晚高峰检验，满意后再决定是否续费或升级年付。
+        </p>
+      </div>
+
+      <BrandTable brands={monthlyBrands} />
+    </div>
+  </section>
+</BaseLayout>

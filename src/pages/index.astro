@@ -1,0 +1,714 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SignalTopology from '../components/SignalTopology.astro';
+import SignalRadarTool from '../components/SignalRadarTool.astro';
+import TopSixPodium from '../components/TopSixPodium.astro';
+import AffiliateLink from '../components/AffiliateLink.astro';
+import { BRANDS, getTopSixBrands } from '../data/brands';
+import { PLANS } from '../data/plans';
+import { SCENARIO_HUBS } from '../data/categories';
+import { SITE } from '../data/site';
+import { formatYuan } from '../lib/pricing';
+
+const topSix = getTopSixBrands();
+const allArticles = (await getCollection('articles')).sort((a, b) =>
+  b.data.updatedAt.localeCompare(a.data.updatedAt)
+);
+
+const homeFaqs = [
+  {
+    q: '加速器推荐里的月付、年付与一次性不限时套餐应该怎么选？',
+    a: '首次体验某家服务商建议优先选择月付套餐（如快狸小狸、极连云、光年梯、光速云等），在确认本地宽带晚高峰表现后再决定是否转年付；如果每月流量消耗极低或仅作应急备用，可考虑一次性不限时流量包（如快狸狸王、光速云斯诺克或灵猫基础包）。',
+  },
+  {
+    q: '本站如何核算不同加速器的每 GB 成本？',
+    a: '本站所有页面与工具均调用统一计费引擎：月付按「月付实付金额 ÷ 月度可用流量」核算；年付严格标出全年一次实付总额与折合月均，不将年付折算价冒充月付售价；一次性流量包按「总价 ÷ 总流量」单独核算，未标注流量的套餐不参与单价排序。',
+  },
+  {
+    q: '日常使用 ChatGPT、Gemini 等 AI 工具应该注意哪些节点条件？',
+    a: '建议优先选择支持 AI 解锁的日本、新加坡、台湾或美国节点，并在客户端规则中将 AI 域名指向对应地区策略组；若存在跨境电商或长期固定美国出口需求，可关注快狸美国静态家宽等独立静态住宅 IP 方案。',
+  },
+  {
+    q: '本站是否包含游戏加速器推荐？',
+    a: '不包含。加速器推荐（jiasuqituijian.wiki）专注于网络代理、机场服务、VPN 对比、客户端配置与网络排障，不将游戏加速器作为核心业务方向。',
+  },
+];
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '加速器推荐编辑精选前六名',
+  numberOfItems: topSix.length,
+  itemListElement: topSix.map((b) => ({
+    '@type': 'ListItem',
+    position: b.rank,
+    name: b.name,
+    url: `${SITE.url}/brands/${b.slug}/`,
+  })),
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: homeFaqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  title="翻墙加速器推荐 - 机场、梯子、VPN 与科学上网指南（2027）"
+  description="提供2027年翻墙加速器推荐、机场推荐、梯子排行榜、VPN评测与科学上网教程，涵盖套餐价格、线路类型、客户端使用、网络配置与常见问题。"
+  canonicalPath="/"
+  schemas={[itemListSchema, faqSchema]}
+>
+  <!-- 第一屏：深空信号实验室 Hero（桌面 3D 控制台；手机独立轻量轨道 + Top 3 快览） -->
+  <section class="band-space hero-space">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="sig-tag sig-tag--dark">PREMIUM SIGNAL INTELLIGENCE · 加速器推荐</span>
+        <h1>翻墙加速器推荐与科学上网指南</h1>
+        <p class="hero-lead">
+          面向 2027 网络环境，围绕<strong>翻墙加速器推荐与科学上网</strong>核心需求，整合机场推荐、梯子排行榜、VPN 评测与多平台客户端教程。统一收录 <strong>{BRANDS.length} 家</strong>实录品牌与 <strong>{PLANS.length} 档</strong>分周期套餐，月付、年付与一次性不限时严格分口径核算。
+        </p>
+
+        <!-- 手机端轻量三维轨道视觉条 -->
+        <div class="mobile-orbit-banner" aria-hidden="true">
+          <div class="orbit-node">CLIENT</div>
+          <div class="orbit-line"></div>
+          <div class="orbit-core mono">IEPL / IPLC</div>
+          <div class="orbit-line"></div>
+          <div class="orbit-node">HK·JP·SG·US</div>
+        </div>
+
+        <!-- 手机端三步快捷场景入口 -->
+        <div class="mobile-quick-bar" aria-label="快捷场景入口">
+          <a href="/cheap/" class="quick-pill">¥20 内低预算</a>
+          <a href="/unlimited/" class="quick-pill">不限时流量包</a>
+          <a href="/ranking/" class="quick-pill">Top 6 推荐榜</a>
+        </div>
+
+        <div class="hero-cta">
+          <a href="#radar" class="btn btn-primary">开始智能选型</a>
+          <a href="/ranking/" class="btn btn-signal">查看推荐排行榜</a>
+          <a href="/compare/" class="btn btn-ghost-dark">多品牌套餐对比</a>
+        </div>
+
+        <dl class="hero-telemetry">
+          <div>
+            <dt>实录品牌数</dt>
+            <dd class="mono">{BRANDS.length} 家</dd>
+          </div>
+          <div>
+            <dt>统一计费套餐</dt>
+            <dd class="mono">{PLANS.length} 档</dd>
+          </div>
+          <div>
+            <dt>在线决策工具</dt>
+            <dd class="mono">4 款</dd>
+          </div>
+          <div>
+            <dt>数据核验日期</dt>
+            <dd class="mono">{SITE.updatedDate}</dd>
+          </div>
+        </dl>
+
+        <!-- 手机端首屏深空玻璃 Top 3 价格快览条 -->
+        <div class="mobile-top3 card-glass">
+          <div class="mobile-top3__head">
+            <span class="mono" style="color:#36D5E8;">TOP 3 QUICK LEDGER</span>
+            <a href="/ranking/" style="color:#E6F0FC;">完整榜单 →</a>
+          </div>
+          {topSix.slice(0, 3).map((b) => (
+            <div class="mobile-top3__row">
+              <a href={`/brands/${b.slug}/`} class="mobile-top3__name">
+                <span class="mono" style="color:#36D5E8;">#{b.rank}</span> {b.name}
+              </a>
+              <span class="mono mobile-top3__price">
+                {formatYuan(b.primaryMetrics.effectivePrice ?? b.primaryPlan.originalPrice)}
+                {b.primaryPlan.trafficGb ? `/${b.primaryPlan.trafficGb}G` : ''}
+              </span>
+              <AffiliateLink brandId={b.id} label="官网" class="btn btn-primary btn-sm" />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <SignalTopology />
+      </div>
+    </div>
+  </section>
+
+  <!-- 第二屏：冰川白数据网格 · 实时选型雷达工作台 -->
+  <section class="section band-glacier" id="radar">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="sig-tag">SECTION 02 · INTERACTIVE RADAR</span>
+          <h2>快速选型中心：按预算、流量与周期精准筛选</h2>
+          <p>设定你的月付上限、流量需求与线路偏好，即刻从 30 家统一数据库中过滤候选方案。</p>
+        </div>
+        <a href="/tools/" class="btn btn-outline btn-sm">打开全部 4 款工具 →</a>
+      </div>
+      <SignalRadarTool compact={true} />
+    </div>
+  </section>
+
+  <!-- 第三屏：纯白编辑区 · 编辑推荐 Top 6 独立金属视觉领奖台 -->
+  <section class="section band-editorial">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="sig-tag sig-tag--orange">SECTION 03 · EDITORIAL TOP 6</span>
+          <h2>编辑推荐加速器排行榜（前六名实录）</h2>
+          <p>前三名采用独立层级展台呈现，第 4–6 名采用精密横向数据条；全站保持固定编辑顺位与同口径计费。</p>
+        </div>
+        <a href="/ranking/" class="btn btn-signal btn-sm">查看全部 30 家榜单 →</a>
+      </div>
+      <TopSixPodium />
+    </div>
+  </section>
+
+  <!-- 第四屏：深空数据对比面板 · 多品牌对比引导 + 细分场景决策矩阵 -->
+  <section class="section band-space">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="sig-tag sig-tag--dark">SECTION 04 · SCENARIO INTELLIGENCE</span>
+          <h2>按预算、计费周期与使用场景直达专题</h2>
+          <p>拒绝用一张大杂烩榜单回答所有问题。按你的真实预算与用途进入专属数据专题或启动多品牌横向对比。</p>
+        </div>
+        <a href="/compare/" class="btn btn-primary btn-sm">启动多品牌横向对比器 →</a>
+      </div>
+
+      <div class="scenario-bento">
+        {SCENARIO_HUBS.map((hub, idx) => (
+          <a href={hub.href} class={`bento-card card-glass ${idx === 0 ? 'bento-card--wide' : ''}`}>
+            <span class="mono bento-card__badge">{hub.badge}</span>
+            <h3>{hub.title}</h3>
+            <p>{hub.summary}</p>
+            <span class="bento-card__go">进入专题数据 →</span>
+          </a>
+        ))}
+        <a href="/tools/" class="bento-card bento-card--accent">
+          <span class="mono bento-card__badge">4 款在线交互仪器</span>
+          <h3>选型雷达 · 横向对比 · 成本计算 · 故障排查</h3>
+          <p>核算折后与倍率后的真实每 GB 单价，按六步流程定位订阅 403 与节点超时故障。</p>
+          <span class="bento-card__go">进入实验室工具台 →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第五屏：银灰精密目录 · 30 家品牌数据库全景索引 -->
+  <section class="section band-slate">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="sig-tag">SECTION 05 · 30-BRAND DATABASE</span>
+          <h2>30 家网络加速与机场品牌索引目录</h2>
+          <p>每家品牌均建有独立深度档案页，点击直达月付/年付/一次性套餐表、线路架构与官网注册入口。</p>
+        </div>
+        <a href="/brands/" class="btn btn-signal btn-sm">进入完整品牌数据库 →</a>
+      </div>
+
+      <div class="directory-grid">
+        {BRANDS.map((b) => (
+          <a href={`/brands/${b.slug}/`} class={`dir-tile ${b.isTopSix ? 'dir-tile--top' : ''}`}>
+            <div class="dir-tile__top">
+              <span class="mono dir-tile__rank">#{String(b.rank).padStart(2, '0')}</span>
+              <span class="mono dir-tile__price">
+                {formatYuan(b.primaryMetrics.effectivePrice ?? b.primaryPlan.originalPrice)}
+              </span>
+            </div>
+            <strong class="dir-tile__name">{b.name}</strong>
+            <span class="dir-tile__sub">{b.primaryPlan.trafficGb ? `${b.primaryPlan.trafficGb}GB` : b.primaryPlan.name}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 第六屏：纯白编辑排版 · 深度研究文章 + 技术知识体系 -->
+  <section class="section band-editorial">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="sig-tag sig-tag--cyan">SECTION 06 · KNOWLEDGE &amp; RESEARCH</span>
+          <h2>深度指南、客户端百科与网络技术体系</h2>
+          <p>将 30 家品牌数据与 VPN 对比、客户端配置、IEPL 专线原理及报错排障打通，形成完整决策闭环。</p>
+        </div>
+        <a href="/knowledge/" class="btn btn-outline btn-sm">查看全部 {allArticles.length} 篇长文 →</a>
+      </div>
+
+      <div class="editorial-split">
+        <div class="editorial-featured">
+          {allArticles.slice(0, 6).map((post) => (
+            <article class="ed-row">
+              <div class="mono ed-row__meta">
+                <span>{post.data.category.toUpperCase()}</span>
+                <span>·</span>
+                <span>更新 {post.data.updatedAt}</span>
+                <span>·</span>
+                <span>约 {post.data.readingMinutes} 分钟</span>
+              </div>
+              <h3><a href={`/articles/${post.id}/`}>{post.data.title}</a></h3>
+              <p>{post.data.summaryAnswer}</p>
+            </article>
+          ))}
+        </div>
+
+        <aside class="editorial-hubs">
+          <div class="hub-stack">
+            <a href="/articles/tizi-recommendation-2027/" class="hub-card card-elevated">
+              <span class="mono hub-code">CLUSTER 03 · 2027 梯子推荐</span>
+              <h3>2027 梯子推荐与选购指南</h3>
+              <p>系统对比稳定梯子与便宜梯子、电脑与手机多端差异、协议选择与全年真实成本。</p>
+            </a>
+            <a href="/vpn/" class="hub-card card-elevated">
+              <span class="mono hub-code">CLUSTER 04 · 2027 VPN 推荐</span>
+              <h3>VPN 中心与协议对比</h3>
+              <p>剖析 WireGuard/OpenVPN/IKEv2 商业 VPN 与代理机场在分流与跨境成本上的差异。</p>
+            </a>
+            <a href="/articles/science-internet-guide-2027/" class="hub-card card-elevated">
+              <span class="mono hub-code">CLUSTER 05 · 科学上网教程</span>
+              <h3>2027 科学上网工具与教程</h3>
+              <p>涵盖 Windows/macOS/iOS/Android 客户端选型、规则分流、Fake-IP 与安全合规。</p>
+            </a>
+            <a href="/clients/" class="hub-card card-elevated">
+              <span class="mono hub-code">SIG-07 · CLIENTS</span>
+              <h3>客户端百科与排障中心</h3>
+              <p>Clash Verge Rev、FlClash、Shadowrocket、Stash 与 Mihomo/sing-box 内核实战。</p>
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第七屏：冰川白 · 高频决策 FAQ -->
+  <section class="section band-glacier">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="sig-tag">SECTION 07 · FAQ</span>
+          <h2>加速器选型常见问题</h2>
+        </div>
+        <a href="/about/" class="btn btn-outline btn-sm">了解编辑与核算方法 →</a>
+      </div>
+      <div class="faq-list">
+        {homeFaqs.map((item, idx) => (
+          <details class="faq-item" open={idx === 0}>
+            <summary>{item.q}</summary>
+            <div class="faq-item__body">{item.a}</div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-space {
+    padding-block: 32px 44px;
+    border-bottom: 1px solid rgba(54, 213, 232, 0.2);
+  }
+
+  @media (min-width: 960px) {
+    .hero-space {
+      padding-block: 56px 64px;
+    }
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    align-items: center;
+  }
+
+  @media (min-width: 1024px) {
+    .hero-grid {
+      grid-template-columns: 1.08fr 1fr;
+      gap: 44px;
+    }
+  }
+
+  .hero-copy h1 {
+    margin: 14px 0 14px;
+    color: #ffffff;
+  }
+
+  .hero-lead {
+    font-size: 1.05rem;
+    color: #bdd0e6;
+    max-width: 58ch;
+    margin-bottom: 22px;
+  }
+
+  .hero-lead strong {
+    color: #ffffff;
+  }
+
+  .mobile-orbit-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    border-radius: 10px;
+    background: rgba(16, 37, 68, 0.85);
+    border: 1px solid rgba(54, 213, 232, 0.3);
+    font-size: 0.72rem;
+    color: #d6e9ff;
+  }
+
+  @media (min-width: 1024px) {
+    .mobile-orbit-banner {
+      display: none;
+    }
+  }
+
+  .orbit-core {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #1265e8, #36d5e8);
+    color: #071426;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .orbit-line {
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(54, 213, 232, 0.2), #36d5e8, rgba(240, 120, 50, 0.6));
+  }
+
+  .mobile-quick-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  @media (min-width: 1024px) {
+    .mobile-quick-bar {
+      display: none;
+    }
+  }
+
+  .quick-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(54, 213, 232, 0.14);
+    border: 1px solid rgba(54, 213, 232, 0.32);
+    color: #e6f6ff;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .hero-telemetry {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 14px 18px;
+    background: rgba(16, 37, 68, 0.65);
+    border: 1px solid rgba(54, 213, 232, 0.22);
+    border-radius: var(--radius-md);
+  }
+
+  @media (min-width: 640px) {
+    .hero-telemetry {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .hero-telemetry dt {
+    font-size: 0.74rem;
+    color: #8fa9c7;
+    font-weight: 600;
+  }
+
+  .hero-telemetry dd {
+    margin: 3px 0 0;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .mobile-top3 {
+    margin-top: 18px;
+    display: grid;
+    gap: 10px;
+  }
+
+  @media (min-width: 1024px) {
+    .mobile-top3 {
+      display: none;
+    }
+  }
+
+  .mobile-top3__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.76rem;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .mobile-top3__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .mobile-top3__name {
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .mobile-top3__price {
+    color: #f07832;
+    font-weight: 800;
+    font-size: 0.9rem;
+  }
+
+  .hero-visual {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .hero-visual {
+      display: block;
+    }
+  }
+
+  /* Scenario Bento Grid on Dark Band */
+  .scenario-bento {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  @media (min-width: 640px) {
+    .scenario-bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .scenario-bento {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .bento-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-decoration: none;
+    transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+  }
+
+  .bento-card:hover {
+    text-decoration: none;
+    transform: translateY(-2px);
+    border-color: rgba(54, 213, 232, 0.55);
+  }
+
+  .bento-card--accent {
+    background: linear-gradient(135deg, rgba(18, 101, 232, 0.35) 0%, rgba(240, 120, 50, 0.22) 100%);
+    border: 1px solid rgba(240, 120, 50, 0.5);
+    border-radius: var(--radius-md);
+    padding: 20px;
+  }
+
+  .bento-card__badge {
+    font-size: 0.74rem;
+    color: #36d5e8;
+    font-weight: 700;
+  }
+
+  .bento-card h3 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 1.18rem;
+  }
+
+  .bento-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #b7cce3;
+  }
+
+  .bento-card__go {
+    margin-top: auto;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #f07832;
+  }
+
+  /* Brand Directory Tiles */
+  .directory-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 10px;
+  }
+
+  .dir-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    color: var(--ink-primary);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .dir-tile:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-signal);
+    box-shadow: var(--shadow-md);
+    text-decoration: none;
+  }
+
+  .dir-tile--top {
+    border-top: 3px solid var(--accent-action-bright);
+    background: linear-gradient(180deg, #fffaf6 0%, #ffffff 100%);
+  }
+
+  .dir-tile__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+  }
+
+  .dir-tile__rank {
+    color: var(--ink-muted);
+    font-weight: 700;
+  }
+
+  .dir-tile__price {
+    color: var(--accent-action);
+    font-weight: 800;
+  }
+
+  .dir-tile__name {
+    font-size: 0.96rem;
+    font-weight: 800;
+  }
+
+  .dir-tile__sub {
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Editorial Split */
+  .editorial-split {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .editorial-split {
+      grid-template-columns: 1.45fr 1fr;
+      gap: 36px;
+    }
+  }
+
+  .editorial-featured {
+    display: grid;
+    gap: 16px;
+  }
+
+  .ed-row {
+    padding: 18px 20px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--bg-canvas);
+    transition: border-color 0.15s ease;
+  }
+
+  .ed-row:hover {
+    border-color: var(--accent-signal);
+  }
+
+  .ed-row__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: var(--accent-signal);
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .ed-row h3 {
+    margin: 0 0 6px;
+    font-size: 1.1rem;
+  }
+
+  .ed-row p {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  .hub-stack {
+    display: grid;
+    gap: 14px;
+  }
+
+  .hub-card {
+    display: block;
+    color: var(--ink-primary);
+  }
+
+  .hub-card:hover {
+    text-decoration: none;
+  }
+
+  .hub-code {
+    font-size: 0.74rem;
+    color: var(--accent-cyan);
+    font-weight: 800;
+  }
+
+  .hub-card h3 {
+    margin: 4px 0 6px;
+  }
+
+  .hub-card p {
+    margin: 0;
+    font-size: 0.88rem;
+  }
+</style>

@@ -1,0 +1,223 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TopSixPodium from '../components/TopSixPodium.astro';
+import AffiliateLink from '../components/AffiliateLink.astro';
+import BrandLogo from '../components/BrandLogo.astro';
+import { BRANDS } from '../data/brands';
+import { SITE } from '../data/site';
+import { formatCycleLabel, formatPerGb, formatYuan } from '../lib/pricing';
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '加速器排行榜：30 家网络加速与机场品牌全榜单',
+  numberOfItems: BRANDS.length,
+  itemListElement: BRANDS.map((b) => ({
+    '@type': 'ListItem',
+    position: b.rank,
+    name: b.name,
+    url: `${SITE.url}/brands/${b.slug}/`,
+  })),
+};
+
+const monthlyByPerGb = BRANDS.filter(
+  (b) => b.primaryPlan.billingCycle === 'monthly' && b.primaryMetrics.pricePerGb !== null
+).sort((a, b) => (a.primaryMetrics.pricePerGb ?? 99) - (b.primaryMetrics.pricePerGb ?? 99));
+---
+
+<BaseLayout
+  title="加速器排行榜｜30 家机场与网络加速服务完整榜单与每 GB 成本对照"
+  description="完整收录 30 家网络加速与机场服务编辑推荐排行榜，展示前三名独立展台、月付/年付/一次性实付价格、流量容量、优惠码与同口径每 GB 成本。"
+  canonicalPath="/ranking/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '加速器排行榜', href: '/ranking/' },
+  ]}
+  schemas={[itemListSchema]}
+>
+  <section class="band-space" style="padding-block:34px 40px;">
+    <div class="container">
+      <ol class="breadcrumbs">
+        <li><a href="/">首页</a></li>
+        <li aria-current="page">加速器排行榜</li>
+      </ol>
+      <span class="sig-tag sig-tag--dark">SIG-02 · COMPLETE RANKING LEDGER</span>
+      <h1 style="margin:10px 0 10px;">加速器排行榜：30 家网络加速服务完整榜单</h1>
+      <p style="max-width:66ch;margin:0;">
+        编辑推荐前六名严格保持固定顺序（<strong>快狸、极连云、光年梯、大佬云、光速云、暮光加速</strong>），其余 24 家按统一档案顺位呈现。全站同口径计费，月付、年付与一次性不限时绝不混排。
+      </p>
+    </div>
+  </section>
+
+  <section class="section band-editorial">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="sig-tag sig-tag--orange">TOP 6 PODIUM</span>
+          <h2>一、编辑推荐前六名独立展台</h2>
+          <p>前三名分别采用深空金属、冷银与冰川蓝独立层级展示，直观区分旗舰全梯度、大不限时与百元轻年付定位。</p>
+        </div>
+        <a href="/compare/" class="btn btn-signal btn-sm">启动多品牌对比器 →</a>
+      </div>
+      <TopSixPodium />
+    </div>
+  </section>
+
+  <section class="section band-glacier">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="sig-tag">FULL 30-BRAND LEDGER</span>
+          <h2>二、全部 30 家品牌完整数据账本</h2>
+          <p>点击品牌名称进入独立档案页查看多周期套餐表；点击优惠码按钮可一键复制。</p>
+        </div>
+        <a href="/brands/" class="btn btn-outline btn-sm">打开品牌数据库 →</a>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>排名</th>
+              <th>品牌</th>
+              <th>主力档位</th>
+              <th>实付参考价</th>
+              <th>计费周期</th>
+              <th>流量</th>
+              <th>每 GB 成本</th>
+              <th>优惠码</th>
+              <th>直达入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {BRANDS.map((b) => (
+              <tr class={b.isTopSix ? 'row-top6' : ''}>
+                <td class="mono"><strong>#{String(b.rank).padStart(2, '0')}</strong></td>
+                <td>
+                  <div class="rank-brand">
+                    <BrandLogo name={b.name} rank={b.rank} size={30} />
+                    <div>
+                      <a href={`/brands/${b.slug}/`} class="rank-brand__name">{b.name}</a>
+                      <div class="rank-brand__line">{b.lineType}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>{b.primaryPlan.name}</td>
+                <td class="mono price-col">
+                  {formatYuan(b.primaryMetrics.effectivePrice ?? b.primaryPlan.originalPrice)}
+                  {b.primaryPlan.discountedPrice && (
+                    <span class="orig-strike">原 {formatYuan(b.primaryPlan.originalPrice)}</span>
+                  )}
+                </td>
+                <td>{formatCycleLabel(b.primaryPlan.billingCycle)}</td>
+                <td class="mono">{b.primaryPlan.trafficGb ? `${b.primaryPlan.trafficGb} GB` : '见官网'}</td>
+                <td class="mono">{formatPerGb(b.primaryMetrics.pricePerGb)}</td>
+                <td>
+                  {b.couponCode ? (
+                    <button type="button" class="coupon-chip" data-copy-code={b.couponCode}>{b.couponCode}</button>
+                  ) : (
+                    <span class="muted">—</span>
+                  )}
+                </td>
+                <td>
+                  <div class="btn-row">
+                    <a href={`/brands/${b.slug}/`} class="btn btn-outline btn-sm">档案</a>
+                    <AffiliateLink brandId={b.id} label="官网" />
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="table-hint">提示：左右滑动表格查看全部字段。</p>
+    </div>
+  </section>
+
+  <section class="section band-editorial">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="sig-tag sig-tag--cyan">COST PER GB BENCHMARK</span>
+          <h2>三、月付同口径每 GB 单价参考榜（前 10 名）</h2>
+          <p>仅纳入明确标注月付金额与月度流量的套餐，按「实付金额 ÷ 月度流量」升序排列，不改变上方编辑主榜。</p>
+        </div>
+        <a href="/value/" class="btn btn-outline btn-sm">查看高性价比专题 →</a>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>单价位次</th>
+              <th>品牌</th>
+              <th>月付套餐</th>
+              <th>月付实付</th>
+              <th>月度流量</th>
+              <th>每 GB 单价</th>
+              <th>入口</th>
+            </tr>
+          </thead>
+          <tbody>
+            {monthlyByPerGb.slice(0, 10).map((b, idx) => (
+              <tr>
+                <td class="mono">#{idx + 1}</td>
+                <td><a href={`/brands/${b.slug}/`}><strong>{b.name}</strong></a></td>
+                <td>{b.primaryPlan.name}</td>
+                <td class="mono">{formatYuan(b.primaryMetrics.effectivePrice ?? b.primaryPlan.originalPrice)}/月</td>
+                <td class="mono">{b.primaryPlan.trafficGb} GB</td>
+                <td class="mono price-col">{formatPerGb(b.primaryMetrics.pricePerGb)}</td>
+                <td><AffiliateLink brandId={b.id} label="前往官网" /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .row-top6 {
+    background: #f2f7ff;
+  }
+
+  .rank-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .rank-brand__name {
+    font-weight: 800;
+    color: var(--ink-primary);
+  }
+
+  .rank-brand__line {
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+  }
+
+  .price-col {
+    font-weight: 800;
+    color: var(--accent-action);
+    white-space: nowrap;
+  }
+
+  .orig-strike {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    text-decoration: line-through;
+    font-weight: 400;
+  }
+
+  .muted {
+    color: var(--ink-muted);
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 6px;
+  }
+</style>

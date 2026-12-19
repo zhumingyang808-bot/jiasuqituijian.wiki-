@@ -1,0 +1,108 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getTopSixBrands } from '../data/brands';
+import AffiliateLink from '../components/AffiliateLink.astro';
+
+const vpnArticles = (await getCollection('articles')).filter((a) => a.data.category === 'vpn');
+const topThree = getTopSixBrands().slice(0, 3);
+---
+
+<BaseLayout
+  title="VPN 中心｜VPN 与机场的区别、协议差异与网络加速方案对比"
+  description="系统对比传统商业 VPN 与代理机场服务在协议架构、智能分流、跨境速率、价格梯度与适用场景上的核心差异，帮助用户按需决策。"
+  canonicalPath="/vpn/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: 'VPN 中心', href: '/vpn/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <ol class="breadcrumbs">
+        <li><a href="/">首页</a></li>
+        <li aria-current="page">VPN 中心</li>
+      </ol>
+
+      <span class="sig-tag sig-tag--cyan">SIG-06 · VPN &amp; PROXY HUB</span>
+      <h1>VPN 中心：商业 VPN 与代理机场架构对比</h1>
+
+      <div class="answer-box">
+        <span class="answer-box__label">核心结论 · ANSWER-FIRST</span>
+        <p>
+          如果你需要<strong>精细分流（国内直连、海外走代理）、高性价比大流量（¥15–¥25/月起）及 IEPL/IPLC 晚高峰低延迟</strong>，采用 VLESS/Trojan 等现代协议的代理机场通常体验更契合中文网络环境；如果你的诉求是<strong>海外本地加密公共 Wi-Fi、跨国企业内网合规接入或极简一键客户端</strong>，传统商业 VPN 更具优势。
+        </p>
+      </div>
+
+      <h2>一、商业 VPN 与代理机场核心维度对照</h2>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>对比维度</th>
+              <th>代理机场（Airport / Proxy）</th>
+              <th>传统商业 VPN</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>主流协议</strong></td>
+              <td>VLESS、Shadowsocks、Trojan、Hysteria2</td>
+              <td>WireGuard、OpenVPN、IKEv2、自研混淆协议</td>
+            </tr>
+            <tr>
+              <td><strong>分流精细度</strong></td>
+              <td>支持基于域名、IP、GEOIP 与进程级规则分流</td>
+              <td>多为全局隧道或应用级分流（Split Tunneling）</td>
+            </tr>
+            <tr>
+              <td><strong>跨境线路优化</strong></td>
+              <td>常见中转与 IEPL/IPLC 专线，晚高峰延迟低</td>
+              <td>多为直连公网，跨境高峰易受出口拥堵影响</td>
+            </tr>
+            <tr>
+              <td><strong>月付成本区间</strong></td>
+              <td>约 ¥15–¥35/月，亦有不限时按量包</td>
+              <td>月付普遍折合 ¥50–¥90/月，多以 2 年长约降价</td>
+            </tr>
+            <tr>
+              <td><strong>适用人群</strong></td>
+              <td>跨境办公、AI 工具、开发者、流媒体与日常多端用户</td>
+              <td>海外出差公共 Wi-Fi 加密、合规隐私隧道需求</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-hint">提示：左右滑动查看完整对比表。</p>
+
+      <h2 style="margin-top:36px;">二、高性价比代理加速替代方案参考</h2>
+      <div class="grid-3">
+        {topThree.map((b) => (
+          <div class="panel" style="display:flex;flex-direction:column;gap:10px;">
+            <span class="mono" style="font-size:0.78rem;color:var(--accent-signal);font-weight:700;">TOP #{b.rank}</span>
+            <h3 style="margin:0;"><a href={`/brands/${b.slug}/`}>{b.name}</a></h3>
+            <p style="margin:0;font-size:0.9rem;">{b.tagline}</p>
+            <div style="margin-top:auto;display:flex;gap:8px;">
+              <a href={`/brands/${b.slug}/`} class="btn btn-outline btn-sm">查看档案</a>
+              <AffiliateLink brandId={b.id} label="前往官网" />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {vpnArticles.length > 0 && (
+        <>
+          <h2 style="margin-top:36px;">三、VPN 深度解析文章</h2>
+          <div class="grid-2">
+            {vpnArticles.map((post) => (
+              <article class="panel">
+                <h3><a href={`/articles/${post.id}/`}>{post.data.title}</a></h3>
+                <p style="margin:0;font-size:0.92rem;">{post.data.summaryAnswer}</p>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  </section>
+</BaseLayout>

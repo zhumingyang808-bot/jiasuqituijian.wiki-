@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SignalRadarTool from '../components/SignalRadarTool.astro';
+import CompareTool from '../components/CompareTool.astro';
+import CostCalculatorTool from '../components/CostCalculatorTool.astro';
+import TroubleshootTool from '../components/TroubleshootTool.astro';
+---
+
+<BaseLayout
+  title="加速器选型工具中心｜选型雷达、横向对比器、成本计算器与故障排查仪"
+  description="深空信号实验室 4 款纯前端可操作决策工具：加速器选型雷达、多品牌套餐对比器、分周期每 GB 成本计算器与六步网络问题排查仪。"
+  canonicalPath="/tools/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '工具中心', href: '/tools/' },
+  ]}
+>
+  <section class="band-space" style="padding-block:34px 42px;">
+    <div class="container">
+      <ol class="breadcrumbs">
+        <li><a href="/">首页</a></li>
+        <li aria-current="page">工具中心</li>
+      </ol>
+      <span class="sig-tag sig-tag--dark">SIG-11 · SIGNAL INTELLIGENCE INSTRUMENTS</span>
+      <h1 style="margin:10px 0 10px;">深空信号实验室 · 在线决策与诊断工具台</h1>
+      <p style="max-width:66ch;margin-bottom:20px;">
+        4 款纯前端可操作仪器直接连接 30 家品牌与 40 档套餐真实数据库，零后端延迟，刷新保留多品牌对比选择。
+      </p>
+
+      <nav class="tool-jump" aria-label="工具快速跳转">
+        <a href="#radar-workbench" class="btn btn-primary btn-sm">01 选型雷达</a>
+        <a href="#compare-workbench" class="btn btn-signal btn-sm">02 横向对比器</a>
+        <a href="#cost-calculator" class="btn btn-ghost-dark btn-sm">03 成本计算器</a>
+        <a href="#troubleshoot-tool" class="btn btn-ghost-dark btn-sm">04 六步排障仪</a>
+      </nav>
+    </div>
+  </section>
+
+  <section class="section band-glacier">
+    <div class="container">
+      <div class="tool-stack">
+        <SignalRadarTool compact={false} />
+        <CompareTool />
+        <CostCalculatorTool />
+        <TroubleshootTool />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .tool-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .tool-stack {
+    display: grid;
+    gap: 32px;
+  }
+</style>

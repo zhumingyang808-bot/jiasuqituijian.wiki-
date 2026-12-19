@@ -1,0 +1,41 @@
+---
+interface Props {
+  name: string;
+  rank: number;
+  size?: number;
+}
+
+const { name, rank, size = 40 } = Astro.props;
+const initial = name.slice(0, 1).toUpperCase();
+const palette = [
+  { bg: '#0B1B32', fg: '#FFFFFF', accent: '#1A75FF' },
+  { bg: '#0052CC', fg: '#FFFFFF', accent: '#38BDF8' },
+  { bg: '#006B78', fg: '#FFFFFF', accent: '#A5F3FC' },
+  { bg: '#1E3A5F', fg: '#FFFFFF', accent: '#FF6B2B' },
+  { bg: '#16304B', fg: '#FFFFFF', accent: '#60A5FA' },
+  { bg: '#223B58', fg: '#FFFFFF', accent: '#FB923C' },
+];
+const tone = palette[(rank - 1) % palette.length];
+---
+
+<span
+  class="brand-monogram"
+  aria-hidden="true"
+  style={`width:${size}px;height:${size}px;background:${tone.bg};color:${tone.fg};border-bottom:3px solid ${tone.accent};`}
+>
+  {initial}
+</span>
+
+<style>
+  .brand-monogram {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 1rem;
+    flex-shrink: 0;
+    user-select: none;
+    letter-spacing: 0;
+  }
+</style>

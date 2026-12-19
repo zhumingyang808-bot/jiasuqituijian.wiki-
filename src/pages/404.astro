@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="页面未找到（404）｜加速器推荐"
+  description="您访问的页面不存在或已迁移，请返回加速器推荐首页、站内搜索或核心栏目继续浏览。"
+  canonicalPath="/404/"
+  noindex={true}
+  pagefindIgnore={true}
+>
+  <section class="section">
+    <div class="container">
+      <div class="panel" style="max-width:680px;margin:24px auto;text-align:center;padding:36px 24px;">
+        <span class="sig-tag sig-tag--orange">HTTP 404 · ROUTE NOT FOUND</span>
+        <h1 style="margin:14px 0 10px;">未找到您访问的页面</h1>
+        <p>该地址可能输入有误、已更名或已被移除。您可以通过下方入口快速前往核心栏目或使用站内搜索。</p>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px;">
+          <a href="/" class="btn btn-primary">返回首页</a>
+          <a href="/search/" class="btn btn-signal">站内搜索</a>
+          <a href="/ranking/" class="btn btn-outline">30 家排行榜</a>
+          <a href="/brands/" class="btn btn-outline">品牌数据库</a>
+          <a href="/tools/" class="btn btn-outline">选型工具</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

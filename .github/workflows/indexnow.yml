@@ -1,0 +1,24 @@
+name: Auto Submit Bing IndexNow
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Wait for Cloudflare Pages deployment propagation
+        run: sleep 45
+
+      - name: Submit live sitemap URLs to Bing IndexNow
+        run: node scripts/submit-indexnow.mjs

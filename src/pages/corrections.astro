@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="信息纠错与资料更新说明｜加速器推荐"
+  description="如发现套餐价格调整、优惠码变更、节点变动或客户端版本更新，了解本站的核实与修正流程。"
+  canonicalPath="/corrections/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '信息纠错说明', href: '/corrections/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <ol class="breadcrumbs">
+        <li><a href="/">首页</a></li>
+        <li aria-current="page">信息纠错说明</li>
+      </ol>
+
+      <span class="sig-tag">CORRECTIONS POLICY</span>
+      <h1>信息纠错与价格更新说明</h1>
+
+      <div class="panel prose" style="max-width:none;">
+        <p>
+          网络加速服务商的套餐售价、优惠活动、流量倍率与可用客户端会随运营策略动态调整。本站所有套餐价格与优惠码均附带核验日期，并以服务商官网实时结算页为最终依据。
+        </p>
+        <h2>核查与修正机制</h2>
+        <ol>
+          <li>定期复核重点品牌的官网套餐页、优惠码生效状态与订阅格式兼容性。</li>
+          <li>当发现套餐下架、涨价、倍率变更或协议更新时，第一时间同步更新统一数据源，全站排行榜、对比器与品牌档案将随之自动刷新。</li>
+          <li>重大实质变更将在<a href="/changelog/">更新记录</a>中留档说明，不通过伪造全站日期制造虚假更新。</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

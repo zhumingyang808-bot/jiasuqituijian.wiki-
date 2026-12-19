@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SCENARIO_HUBS } from '../data/categories';
+---
+
+<BaseLayout
+  title="站内全文搜索｜加速器推荐（jiasuqituijian.wiki）"
+  description="使用 Pagefind 静态全文搜索快速检索 30 家加速品牌、套餐价格、客户端软件、协议原理与报错排查方案。"
+  canonicalPath="/search/"
+  noindex={true}
+  pagefindIgnore={true}
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '站内搜索', href: '/search/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <ol class="breadcrumbs">
+        <li><a href="/">首页</a></li>
+        <li aria-current="page">站内搜索</li>
+      </ol>
+
+      <span class="sig-tag">PAGEFIND STATIC SEARCH</span>
+      <h1>站内全文搜索</h1>
+      <p>支持检索中文品牌名（如「快狸」「光速云」）、客户端（如「Clash Verge Rev」「Shadowrocket」）或报错关键词（如「403」「DNS」）。</p>
+
+      <div class="panel search-box">
+        <div id="pagefind-search"></div>
+        <noscript>
+          <p>当前浏览器未启用 JavaScript，请通过下方分类或 <a href="/sitemap/">HTML 网站地图</a> 浏览全部内容。</p>
+        </noscript>
+      </div>
+
+      <div style="margin-top:24px;">
+        <h2>热门直达专题</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <a href="/ranking/" class="btn btn-outline btn-sm">30 家排行榜</a>
+          <a href="/brands/" class="btn btn-outline btn-sm">品牌数据库</a>
+          <a href="/compare/" class="btn btn-outline btn-sm">套餐对比器</a>
+          {SCENARIO_HUBS.map((s) => (
+            <a href={s.href} class="btn btn-outline btn-sm">{s.title}</a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+<script is:inline src="/pagefind/pagefind-ui.js"></script>
+<script is:inline>
+  window.addEventListener('DOMContentLoaded', () => {
+    const target = document.getElementById('pagefind-search');
+    if (!target) return;
+    if (typeof PagefindUI !== 'undefined') {
+      const ui = new PagefindUI({
+        element: '#pagefind-search',
+        showSubResults: true,
+        showImages: false,
+        translations: {
+          placeholder: '搜索品牌名、套餐、客户端或故障关键词...',
+          zero_results: '未找到与“[SEARCH_TERM]”直接匹配的内容，建议尝试更短的关键词或浏览下方专题。',
+          clear_search: '清空',
+          load_more: '加载更多结果',
+        },
+      });
+      const q = new URLSearchParams(window.location.search).get('q');
+      if (q) ui.triggerSearch(q);
+    } else {
+      target.innerHTML = '<p>搜索索引仅在构建产物预览模式下可用，请先运行构建或直接浏览 <a href="/brands/">品牌数据库</a> 与 <a href="/knowledge/">知识库</a>。</p>';
+    }
+  });
+</script>
+
+<style>
+  .search-box {
+    --pagefind-ui-primary: #0052cc;
+    --pagefind-ui-text: #0b1b32;
+    --pagefind-ui-background: #ffffff;
+    --pagefind-ui-border: #d5e0ec;
+    --pagefind-ui-border-radius: 8px;
+  }
+</style>

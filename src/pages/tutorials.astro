@@ -1,0 +1,49 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const tutorialArticles = (await getCollection('articles')).filter(
+  (a) => a.data.category === 'tutorials' || a.data.category === 'clients'
+);
+---
+
+<BaseLayout
+  title="加速器使用教程｜订阅导入、规则分流与多端配置实操指南"
+  description="覆盖新手购买机场后的完整上手流程：复制订阅链接、导入 Clash Verge Rev / Shadowrocket、开启规则分流、验证节点连通与多端同步。"
+  canonicalPath="/tutorials/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '使用教程', href: '/tutorials/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <ol class="breadcrumbs">
+        <li><a href="/">首页</a></li>
+        <li aria-current="page">使用教程</li>
+      </ol>
+
+      <span class="sig-tag">SIG-08 · STEP-BY-STEP TUTORIALS</span>
+      <h1>加速器使用教程中心</h1>
+
+      <div class="answer-box">
+        <span class="answer-box__label">核心结论 · ANSWER-FIRST</span>
+        <p>
+          所有主流代理服务的上手流程都可归纳为四步：<strong>1. 获取合规订阅链接</strong> → <strong>2. 安装官方客户端</strong> → <strong>3. 导入订阅并拉取节点</strong> → <strong>4. 切换规则（Rule）模式并开启系统代理或 TUN</strong>。
+        </p>
+      </div>
+
+      <div class="grid-2">
+        {tutorialArticles.map((post) => (
+          <article class="panel">
+            <div class="mono" style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:6px;">
+              {post.data.category.toUpperCase()} · 更新于 {post.data.updatedAt}
+            </div>
+            <h3><a href={`/articles/${post.id}/`}>{post.data.title}</a></h3>
+            <p style="margin:0;font-size:0.92rem;">{post.data.summaryAnswer}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

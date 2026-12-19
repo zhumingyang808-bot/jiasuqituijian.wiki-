@@ -1,0 +1,154 @@
+---
+import { SITE } from '../data/site';
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="footer-brand">
+          <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true">
+            <rect width="64" height="64" rx="14" fill="#1265E8"/>
+            <path d="M12 44 L28 20 L38 32 L52 16" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M42 16 H52 V26" fill="none" stroke="#F07832" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <strong>{SITE.footerColumns.brand.title}</strong>
+            <div class="mono" style="font-size:0.65rem;color:#36D5E8;letter-spacing:0.08em;">PREMIUM SIGNAL INTELLIGENCE</div>
+          </div>
+        </div>
+        <p class="footer-desc">{SITE.footerColumns.brand.summary}</p>
+        <p class="footer-note">{SITE.footerColumns.brand.note}</p>
+      </div>
+
+      <div class="footer-col">
+        <h2>核心栏目与专题</h2>
+        <ul class="footer-links">
+          {SITE.footerColumns.explore.map((item) => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h2>编辑规范与站点地图</h2>
+        <ul class="footer-links">
+          {SITE.footerColumns.policies.map((item) => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2026 {SITE.name}（{SITE.domain}） · 深空信号实验室</p>
+      <p class="footer-bottom__links">
+        <a href="/sitemap/">HTML 地图</a>
+        <span aria-hidden="true">·</span>
+        <a href="/sitemap-index.xml">XML Sitemap</a>
+        <span aria-hidden="true">·</span>
+        <a href="/rss.xml">RSS</a>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: linear-gradient(180deg, #071426 0%, #050e1c 100%);
+    color: var(--ink-on-dark);
+    padding-top: 52px;
+    padding-bottom: 30px;
+    border-top: 1px solid rgba(54, 213, 232, 0.22);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding-bottom: 36px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  @media (min-width: 820px) {
+    .footer-grid {
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: 44px;
+    }
+  }
+
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    font-size: 1.15rem;
+    color: #ffffff;
+  }
+
+  .footer-desc {
+    color: #a8bed8;
+    font-size: 0.92rem;
+    line-height: 1.75;
+    margin-bottom: 10px;
+  }
+
+  .footer-note {
+    color: #36d5e8;
+    font-size: 0.84rem;
+    margin: 0;
+  }
+
+  .footer-col h2 {
+    font-size: 0.94rem;
+    color: #ffffff;
+    margin-bottom: 14px;
+    letter-spacing: 0.04em;
+  }
+
+  .footer-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px 14px;
+  }
+
+  .footer-links a {
+    color: #b7cae0;
+    font-size: 0.88rem;
+    display: inline-block;
+    padding: 3px 0;
+  }
+
+  .footer-links a:hover {
+    color: #36d5e8;
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 22px;
+    font-size: 0.84rem;
+    color: #89a2bf;
+  }
+
+  .footer-bottom p {
+    margin: 0;
+    color: #89a2bf;
+  }
+
+  .footer-bottom__links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .footer-bottom a {
+    color: #c3d4e8;
+  }
+</style>

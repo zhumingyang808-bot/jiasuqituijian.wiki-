@@ -1,0 +1,276 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import { getBrandBySlug } from '../../data/brands';
+import { SITE } from '../../data/site';
+import { formatYuan } from '../../lib/pricing';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return articles.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const relatedBrands = entry.data.relatedBrands
+  .map((slug) => getBrandBySlug(slug))
+  .filter((b): b is NonNullable<typeof b> => Boolean(b));
+
+const allArticles = await getCollection('articles');
+const relatedArticles = allArticles
+  .filter((a) => a.id !== entry.id && a.data.category === entry.data.category)
+  .slice(0, 4);
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: entry.data.title,
+  description: entry.data.description,
+  datePublished: entry.data.publishedAt,
+  dateModified: entry.data.updatedAt,
+  inLanguage: SITE.lang,
+  author: { '@type': 'Organization', name: SITE.name },
+  publisher: { '@id': `${SITE.url}/#organization` },
+  mainEntityOfPage: `${SITE.url}/articles/${entry.id}/`,
+};
+
+const faqSchema =
+  entry.data.faqs.length > 0
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: entry.data.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })),
+      }
+    : null;
+---
+
+<BaseLayout
+  title={`${entry.data.title} - 加速器推荐`}
+  description={entry.data.description}
+  canonicalPath={`/articles/${entry.id}/`}
+  ogType="article"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '知识库', href: '/knowledge/' },
+    { name: entry.data.title, href: `/articles/${entry.id}/` },
+  ]}
+  schemas={[articleSchema, ...(faqSchema ? [faqSchema] : [])]}
+>
+  <article class="section">
+    <div class="container article-layout">
+      <div class="article-main">
+        <ol class="breadcrumbs">
+          <li><a href="/">首页</a></li>
+          <li><a href="/knowledge/">知识库</a></li>
+          <li aria-current="page">{entry.data.primaryKeyword}</li>
+        </ol>
+
+        <header class="article-header">
+          <span class="sig-tag">{entry.data.category.toUpperCase()} · {entry.data.primaryKeyword}</span>
+          <h1>{entry.data.title}</h1>
+          <div class="article-meta mono">
+            <span>发布：{entry.data.publishedAt}</span>
+            <span>·</span>
+            <span>核验更新：{entry.data.updatedAt}</span>
+            <span>·</span>
+            <span>预计阅读：{entry.data.readingMinutes} 分钟</span>
+          </div>
+        </header>
+
+        <div class="answer-box">
+          <span class="answer-box__label">核心结论 · ANSWER-FIRST</span>
+          <p>{entry.data.summaryAnswer}</p>
+        </div>
+
+        {tocHeadings.length > 0 && (
+          <details class="mobile-toc panel">
+            <summary><strong>文章目录（{tocHeadings.length} 节）</strong></summary>
+            <ul>
+              {tocHeadings.map((h) => (
+                <li class={h.depth === 3 ? 'toc-sub' : ''}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+
+        <div class="prose article-body">
+          <Content />
+        </div>
+
+        {entry.data.faqs.length > 0 && (
+          <section style="margin-top:36px;">
+            <h2>常见问题解答</h2>
+            <div class="faq-list">
+              {entry.data.faqs.map((item, idx) => (
+                <details class="faq-item" open={idx === 0}>
+                  <summary>{item.q}</summary>
+                  <div class="faq-item__body">{item.a}</div>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {relatedBrands.length > 0 && (
+          <section class="panel" style="margin-top:32px;">
+            <h2>文中提及品牌快速参考</h2>
+            <div class="grid-3">
+              {relatedBrands.map((b) => (
+                <div class="rel-brand">
+                  <div class="mono" style="font-size:0.76rem;color:var(--accent-signal);font-weight:700;">
+                    RANK #{b.rank}
+                  </div>
+                  <strong><a href={`/brands/${b.slug}/`}>{b.name}</a></strong>
+                  <div class="mono" style="color:var(--accent-action);font-weight:800;">
+                    {formatYuan(b.primaryMetrics.effectivePrice ?? b.primaryPlan.originalPrice)}
+                  </div>
+                  <div style="display:flex;gap:6px;margin-top:6px;">
+                    <a href={`/brands/${b.slug}/`} class="btn btn-outline btn-sm">档案</a>
+                    <AffiliateLink brandId={b.id} label="官网" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {relatedArticles.length > 0 && (
+          <section style="margin-top:32px;">
+            <h2>延伸阅读</h2>
+            <div class="grid-2">
+              {relatedArticles.map((post) => (
+                <a href={`/articles/${post.id}/`} class="panel" style="display:block;color:var(--ink-primary);">
+                  <h3 style="margin:0 0 6px;font-size:1.02rem;">{post.data.title}</h3>
+                  <p style="margin:0;font-size:0.86rem;">{post.data.summaryAnswer}</p>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+
+      <aside class="article-aside">
+        {tocHeadings.length > 0 && (
+          <nav class="panel desktop-toc" aria-label="文章目录">
+            <strong class="mono" style="font-size:0.8rem;color:var(--accent-signal);">ON THIS PAGE</strong>
+            <ul>
+              {tocHeadings.map((h) => (
+                <li class={h.depth === 3 ? 'toc-sub' : ''}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+        <div class="panel aside-tools">
+          <h3>实用选型工具</h3>
+          <a href="/compare/" class="btn btn-signal btn-sm">多品牌套餐对比器</a>
+          <a href="/tools/#cost-calculator" class="btn btn-outline btn-sm">每 GB 成本计算器</a>
+          <a href="/ranking/" class="btn btn-outline btn-sm">30 家品牌排行榜</a>
+        </div>
+      </aside>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .article-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    align-items: start;
+  }
+
+  @media (min-width: 1080px) {
+    .article-layout {
+      grid-template-columns: minmax(0, 1fr) 280px;
+    }
+  }
+
+  .article-header h1 {
+    margin: 10px 0;
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    margin-bottom: 20px;
+  }
+
+  .mobile-toc {
+    margin-bottom: 20px;
+  }
+
+  .mobile-toc ul,
+  .desktop-toc ul {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+    font-size: 0.88rem;
+  }
+
+  .toc-sub {
+    padding-left: 14px;
+    font-size: 0.84rem;
+  }
+
+  .desktop-toc {
+    display: none;
+  }
+
+  @media (min-width: 1080px) {
+    .mobile-toc {
+      display: none;
+    }
+
+    .desktop-toc {
+      display: block;
+      position: sticky;
+      top: 84px;
+    }
+  }
+
+  .article-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .aside-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .aside-tools h3 {
+    margin-bottom: 4px;
+    font-size: 1rem;
+  }
+
+  .rel-brand {
+    padding: 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    background: var(--bg-canvas);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+</style>

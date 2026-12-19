@@ -1,0 +1,504 @@
+---
+import AffiliateLink from './AffiliateLink.astro';
+import { getTopSixBrands } from '../data/brands';
+import { formatCycleLabel, formatPerGb, formatYuan } from '../lib/pricing';
+
+const topSix = getTopSixBrands();
+const [first, second, third, ...restTop] = topSix;
+---
+
+<div class="podium-system">
+  <!-- #01 冠军深空金属展台 -->
+  <article class="podium-hero">
+    <div class="podium-hero__left">
+      <div class="podium-badges">
+        <span class="medal medal--gold mono">RANK #01</span>
+        <span class="podium-pill mono">编辑首选 · IEPL / IPLC 专线</span>
+      </div>
+      <h3><a href={`/brands/${first.slug}/`}>{first.name}</a> <span class="podium-en mono">{first.englishName}</span></h3>
+      <p class="podium-summary">{first.summary}</p>
+      <div class="podium-tags">
+        {first.scenarios.slice(0, 5).map((s) => <span>{s}</span>)}
+      </div>
+    </div>
+
+    <div class="podium-hero__right">
+      <div class="podium-price-box">
+        <span class="podium-plan-name">{first.primaryPlan.name}（8 折参考价）</span>
+        <div class="podium-price-row">
+          <strong class="mono">{formatYuan(first.primaryMetrics.effectivePrice ?? first.primaryPlan.originalPrice)}</strong>
+          <span class="mono">/ 月</span>
+          <del class="mono">原价 {formatYuan(first.primaryPlan.originalPrice)}</del>
+        </div>
+        <div class="podium-specs mono">
+          <span>{first.primaryPlan.trafficGb} GB / 月</span>
+          <span>·</span>
+          <span>{formatPerGb(first.primaryMetrics.pricePerGb)}</span>
+          <span>·</span>
+          <span>全节点 1 倍</span>
+        </div>
+      </div>
+
+      <div class="podium-actions">
+        {first.couponCode && (
+          <button type="button" class="coupon-chip" data-copy-code={first.couponCode}>
+            复制 8 折码：{first.couponCode}
+          </button>
+        )}
+        <div class="podium-btn-pair">
+          <a href={`/brands/${first.slug}/`} class="btn btn-ghost-dark btn-sm">完整 8 档档案</a>
+          <AffiliateLink brandId={first.id} label="前往快狸官网" class="btn btn-primary btn-sm" />
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- #02 冷银色 + #03 冰川蓝 双联展台 -->
+  <div class="podium-duo">
+    <article class="podium-card podium-card--silver">
+      <div class="podium-card__top">
+        <span class="medal medal--silver mono">RANK #02</span>
+        <span class="mono podium-cycle">{formatCycleLabel(second.primaryPlan.billingCycle)} · 另含 600G 不限时</span>
+      </div>
+      <h3><a href={`/brands/${second.slug}/`}>{second.name}</a></h3>
+      <p>{second.tagline}</p>
+      <dl class="podium-dl">
+        <div>
+          <dt>主力参考价</dt>
+          <dd class="mono price-accent">{formatYuan(second.primaryMetrics.effectivePrice ?? second.primaryPlan.originalPrice)}/月</dd>
+        </div>
+        <div>
+          <dt>月度流量</dt>
+          <dd class="mono">{second.primaryPlan.trafficGb} GB</dd>
+        </div>
+        <div>
+          <dt>每 GB 成本</dt>
+          <dd class="mono">{formatPerGb(second.primaryMetrics.pricePerGb)}</dd>
+        </div>
+      </dl>
+      <div class="podium-card__foot">
+        {second.couponCode && (
+          <button type="button" class="coupon-chip" data-copy-code={second.couponCode}>码：{second.couponCode}</button>
+        )}
+        <div class="podium-btn-pair">
+          <a href={`/brands/${second.slug}/`} class="btn btn-outline btn-sm">查看档案</a>
+          <AffiliateLink brandId={second.id} label="官网入口" />
+        </div>
+      </div>
+    </article>
+
+    <article class="podium-card podium-card--glacier">
+      <div class="podium-card__top">
+        <span class="medal medal--glacier mono">RANK #03</span>
+        <span class="mono podium-cycle">{formatCycleLabel(third.primaryPlan.billingCycle)} · 另含 ¥89 轻年付</span>
+      </div>
+      <h3><a href={`/brands/${third.slug}/`}>{third.name}</a></h3>
+      <p>{third.tagline}</p>
+      <dl class="podium-dl">
+        <div>
+          <dt>主力参考价</dt>
+          <dd class="mono price-accent">{formatYuan(third.primaryMetrics.effectivePrice ?? third.primaryPlan.originalPrice)}/月</dd>
+        </div>
+        <div>
+          <dt>月度流量</dt>
+          <dd class="mono">{third.primaryPlan.trafficGb} GB</dd>
+        </div>
+        <div>
+          <dt>每 GB 成本</dt>
+          <dd class="mono">{formatPerGb(third.primaryMetrics.pricePerGb)}</dd>
+        </div>
+      </dl>
+      <div class="podium-card__foot">
+        {third.couponCode && (
+          <button type="button" class="coupon-chip" data-copy-code={third.couponCode}>码：{third.couponCode}</button>
+        )}
+        <div class="podium-btn-pair">
+          <a href={`/brands/${third.slug}/`} class="btn btn-outline btn-sm">查看档案</a>
+          <AffiliateLink brandId={third.id} label="官网入口" />
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- #04 – #06 精密横向排行条 -->
+  <div class="podium-strips">
+    {restTop.map((b) => (
+      <article class="podium-strip">
+        <div class="strip-rank mono">#{String(b.rank).padStart(2, '0')}</div>
+        <div class="strip-info">
+          <div class="strip-name-row">
+            <a href={`/brands/${b.slug}/`} class="strip-name">{b.name}</a>
+            <span class="strip-line">{b.lineType}</span>
+          </div>
+          <p class="strip-tagline">{b.tagline}</p>
+        </div>
+        <div class="strip-metrics mono">
+          <strong class="price-accent">{formatYuan(b.primaryMetrics.effectivePrice ?? b.primaryPlan.originalPrice)}</strong>
+          <span>{formatCycleLabel(b.primaryPlan.billingCycle)} · {b.primaryPlan.trafficGb ? `${b.primaryPlan.trafficGb}GB` : '见官网'}</span>
+          <span class="strip-unit">{formatPerGb(b.primaryMetrics.pricePerGb)}</span>
+        </div>
+        <div class="strip-actions">
+          {b.couponCode && (
+            <button type="button" class="coupon-chip" data-copy-code={b.couponCode}>{b.couponCode}</button>
+          )}
+          <a href={`/brands/${b.slug}/`} class="btn btn-outline btn-sm">档案</a>
+          <AffiliateLink brandId={b.id} label="官网" />
+        </div>
+      </article>
+    ))}
+  </div>
+</div>
+
+<style>
+  .podium-system {
+    display: grid;
+    gap: 20px;
+  }
+
+  .medal {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+  }
+
+  .medal--gold {
+    background: linear-gradient(135deg, #f6c453 0%, #d98a1e 100%);
+    color: #1c1103;
+    box-shadow: 0 4px 14px rgba(246, 196, 83, 0.35);
+  }
+
+  .medal--silver {
+    background: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 100%);
+    color: #0b1b32;
+  }
+
+  .medal--glacier {
+    background: linear-gradient(135deg, #36d5e8 0%, #1265e8 100%);
+    color: #ffffff;
+  }
+
+  /* #01 Hero Card */
+  .podium-hero {
+    background:
+      radial-gradient(ellipse 70% 80% at 90% 10%, rgba(54, 213, 232, 0.2) 0%, transparent 60%),
+      linear-gradient(135deg, #071426 0%, #0e2444 100%);
+    border: 1px solid rgba(246, 196, 83, 0.42);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    color: #f1f6fc;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 22px;
+    box-shadow: 0 18px 44px rgba(7, 20, 38, 0.22);
+  }
+
+  @media (min-width: 900px) {
+    .podium-hero {
+      grid-template-columns: 1.35fr 1fr;
+      padding: 30px 32px;
+      align-items: center;
+    }
+  }
+
+  .podium-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .podium-pill {
+    font-size: 0.76rem;
+    color: #36d5e8;
+    background: rgba(54, 213, 232, 0.14);
+    border: 1px solid rgba(54, 213, 232, 0.3);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+
+  .podium-hero h3 {
+    color: #ffffff;
+    font-size: clamp(1.45rem, 2.4vw, 1.95rem);
+    margin-bottom: 10px;
+  }
+
+  .podium-hero h3 a {
+    color: #ffffff;
+  }
+
+  .podium-en {
+    font-size: 0.9rem;
+    color: #8aa5c4;
+    font-weight: 600;
+  }
+
+  .podium-summary {
+    color: #c2d5eb;
+    font-size: 0.95rem;
+    margin-bottom: 14px;
+  }
+
+  .podium-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .podium-tags span {
+    font-size: 0.78rem;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #e2eefb;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .podium-hero__right {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(54, 213, 232, 0.24);
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .podium-plan-name {
+    font-size: 0.82rem;
+    color: #9fb7d3;
+    font-weight: 600;
+  }
+
+  .podium-price-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 4px 0;
+  }
+
+  .podium-price-row strong {
+    font-size: 2rem;
+    color: #f07832;
+    line-height: 1.1;
+  }
+
+  .podium-price-row del {
+    font-size: 0.85rem;
+    color: #89a2bf;
+  }
+
+  .podium-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: #36d5e8;
+  }
+
+  .podium-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .podium-btn-pair {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* #02 & #03 Duo */
+  .podium-duo {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  @media (min-width: 820px) {
+    .podium-duo {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .podium-card {
+    border-radius: var(--radius-md);
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: var(--shadow-md);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .podium-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .podium-card--silver {
+    background: linear-gradient(145deg, #ffffff 0%, #eef3f9 100%);
+    border: 1px solid #c3d0e0;
+    border-top: 4px solid #64748b;
+  }
+
+  .podium-card--glacier {
+    background: linear-gradient(145deg, #ffffff 0%, #e7f4ff 100%);
+    border: 1px solid #b5d6fa;
+    border-top: 4px solid #1265e8;
+  }
+
+  .podium-card__top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .podium-cycle {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    font-weight: 700;
+  }
+
+  .podium-card h3 {
+    margin: 0;
+    font-size: 1.38rem;
+  }
+
+  .podium-card p {
+    margin: 0;
+    font-size: 0.92rem;
+  }
+
+  .podium-dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+  }
+
+  .podium-dl dt {
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+  }
+
+  .podium-dl dd {
+    margin: 2px 0 0;
+    font-size: 0.95rem;
+    font-weight: 800;
+  }
+
+  .price-accent {
+    color: var(--accent-action);
+  }
+
+  .podium-card__foot {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* #04 – #06 Strips */
+  .podium-strips {
+    display: grid;
+    gap: 12px;
+  }
+
+  .podium-strip {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-left: 4px solid var(--space-midnight);
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    align-items: center;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.16s ease, transform 0.16s ease;
+  }
+
+  .podium-strip:hover {
+    border-left-color: var(--accent-signal);
+    transform: translateX(2px);
+  }
+
+  @media (min-width: 900px) {
+    .podium-strip {
+      grid-template-columns: 56px 1.4fr 0.95fr auto;
+      gap: 18px;
+    }
+  }
+
+  .strip-rank {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--accent-signal);
+  }
+
+  .strip-name-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .strip-name {
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--ink-primary);
+  }
+
+  .strip-line {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    background: var(--bg-elevated);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .strip-tagline {
+    margin: 4px 0 0;
+    font-size: 0.88rem;
+  }
+
+  .strip-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.84rem;
+    color: var(--ink-secondary);
+  }
+
+  .strip-metrics strong {
+    font-size: 1.15rem;
+  }
+
+  .strip-unit {
+    font-size: 0.78rem;
+    color: var(--accent-cyan);
+    font-weight: 700;
+  }
+
+  .strip-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+</style>

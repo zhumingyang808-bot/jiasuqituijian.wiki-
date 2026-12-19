@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandTable from '../components/BrandTable.astro';
+import { BRANDS } from '../data/brands';
+
+const stableBrands = BRANDS.filter(
+  (b) => /专线|IEPL|IPLC|三网优化/.test(b.lineType) || b.isTopSix
+);
+---
+
+<BaseLayout
+  title="稳定加速器推荐｜IEPL/IPLC 专线与晚高峰高稳机场精选"
+  description="面向跨境办公、代码开发、AI 工具与晚高峰高频使用场景，筛选 IEPL/IPLC 专线及三网优化服务商，解析线路结构对稳定性的决定性作用。"
+  canonicalPath="/stable/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '加速器推荐', href: '/accelerator/' },
+    { name: '稳定加速器', href: '/stable/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <ol class="breadcrumbs">
+        <li><a href="/">首页</a></li>
+        <li><a href="/accelerator/">加速器推荐</a></li>
+        <li aria-current="page">稳定加速器</li>
+      </ol>
+
+      <span class="sig-tag">SCENARIO · IEPL / IPLC STABILITY</span>
+      <h1>稳定加速器推荐：专线架构与晚高峰选型</h1>
+
+      <div class="answer-box">
+        <span class="answer-box__label">核心结论 · ANSWER-FIRST</span>
+        <p>
+          决定晚高峰（20:00–23:00）稳定性的核心变量是<strong>跨境传输链路</strong>而非界面颜值。重点关注明确标注 IEPL/IPLC 专线、企业级内网专线或三网负载均衡的方案，如<strong>快狸（IEPL/IPLC 专线 + 全节点 1 倍倍率）</strong>、<strong>大佬云（独立高速专线通道）</strong>、<strong>星岛梦（企业级内网专线）</strong>、<strong>飞猫（IEPL 专线）</strong>与<strong>唯兔云（VLESS + 三网优化）</strong>。
+        </p>
+      </div>
+
+      <h2>一、专线与高稳取向服务商对照</h2>
+      <BrandTable brands={stableBrands} />
+
+      <div class="panel prose" style="margin-top:32px;max-width:none;">
+        <h2>二、提升长期连接稳定性的三项工程实践</h2>
+        <ul>
+          <li><strong>主力 + 备用双订阅策略：</strong>任何单一服务商都可能遭遇上游线路维护或本地运营商路由波动。重度办公用户建议「专线月付主力 + 一份不限时流量包（如狸王 100G 或光速云斯诺克）」双保险。</li>
+          <li><strong>优先选择现代协议：</strong>VLESS、Trojan 或具备抗丢包能力的传输层在高延迟跨境链路上的握手成功率更稳健。</li>
+          <li><strong>排查本地 DNS 与分流规则：</strong>超过三成的“伪卡顿”来自本地 DNS 解析慢或国内流量误绕海外节点，建议配合 <a href="/troubleshoot/">六步网络排查仪</a> 核验配置。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

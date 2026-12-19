@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const techArticles = (await getCollection('articles')).filter((a) => a.data.category === 'technology');
+---
+
+<BaseLayout
+  title="网络加速技术解析｜IEPL/IPLC 专线、VLESS 协议、分流与 DNS 原理"
+  description="从底层网络工程视角解析 IEPL 与 IPLC 专线差异、VLESS 与 Hysteria2 协议机制、Fake-IP 防 DNS 泄漏及静态住宅 IP 原理。"
+  canonicalPath="/technology/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '网络技术', href: '/technology/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <ol class="breadcrumbs">
+        <li><a href="/">首页</a></li>
+        <li aria-current="page">网络技术</li>
+      </ol>
+
+      <span class="sig-tag sig-tag--cyan">SIG-09 · NETWORK ENGINEERING</span>
+      <h1>网络加速技术与协议原理中心</h1>
+      <p>理解线路与协议的底层机制，才能看穿营销话术，真正判断一款套餐是否物有所值。</p>
+
+      <div class="grid-2">
+        {techArticles.map((post) => (
+          <article class="panel">
+            <div class="mono" style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:6px;">
+              TECH · 更新于 {post.data.updatedAt} · 约 {post.data.readingMinutes} 分钟
+            </div>
+            <h3><a href={`/articles/${post.id}/`}>{post.data.title}</a></h3>
+            <p style="margin:0;font-size:0.92rem;">{post.data.summaryAnswer}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

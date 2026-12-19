@@ -1,0 +1,46 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TroubleshootTool from '../components/TroubleshootTool.astro';
+
+const tsArticles = (await getCollection('articles')).filter((a) => a.data.category === 'troubleshoot');
+---
+
+<BaseLayout
+  title="网络故障排查中心｜订阅 403、节点超时、DNS 泄漏与 AI 拦截解决"
+  description="提供互动式六步网络问题排查仪与分场景排障指南，覆盖订阅更新失败、全节点超时、客户端冲突、ChatGPT 地区提示与晚高峰卡顿。"
+  canonicalPath="/troubleshoot/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '故障排查', href: '/troubleshoot/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <ol class="breadcrumbs">
+        <li><a href="/">首页</a></li>
+        <li aria-current="page">故障排查</li>
+      </ol>
+
+      <span class="sig-tag sig-tag--orange">SIG-10 · DIAGNOSTIC CENTER</span>
+      <h1>网络故障排查中心</h1>
+      <p>先用下方六步排查仪定位故障阶段，再对照深度排障手册逐项验证恢复。</p>
+
+      <TroubleshootTool />
+
+      {tsArticles.length > 0 && (
+        <>
+          <h2 style="margin-top:36px;">常见报错深度排障手册</h2>
+          <div class="grid-2">
+            {tsArticles.map((post) => (
+              <article class="panel">
+                <h3><a href={`/articles/${post.id}/`}>{post.data.title}</a></h3>
+                <p style="margin:0;font-size:0.92rem;">{post.data.summaryAnswer}</p>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  </section>
+</BaseLayout>

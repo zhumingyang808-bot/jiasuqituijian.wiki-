@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout
+  title="关于我们与编辑核算方法｜加速器推荐（jiasuqituijian.wiki）"
+  description="了解加速器推荐的站点定位、统一计费口径、品牌资料收录标准以及商业推广披露原则。"
+  canonicalPath="/about/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '关于与编辑方法', href: '/about/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <ol class="breadcrumbs">
+        <li><a href="/">首页</a></li>
+        <li aria-current="page">关于与编辑方法</li>
+      </ol>
+
+      <span class="sig-tag">EDITORIAL METHODOLOGY</span>
+      <h1>关于加速器推荐与编辑核算方法</h1>
+
+      <div class="panel prose" style="max-width:none;">
+        <h2>一、站点定位</h2>
+        <p>
+          <strong>{SITE.name}（{SITE.domain}）</strong>是一个面向中文用户的网络加速服务、机场推荐、VPN 对比与客户端技术决策平台。我们坚持以统一数据库与可复核的计费公式辅助选型，不涉及游戏加速器业务。
+        </p>
+
+        <h2>二、统一计费与比较口径</h2>
+        <ul>
+          <li><strong>月付套餐：</strong>每 GB 成本 = 月付实付金额 ÷ 月度可用流量（如使用明确折扣码则按折后参考价并同时注明原价）。</li>
+          <li><strong>年付套餐：</strong>明确展示全年一次实付金额与折合月均，不将年付折算价冒充月付售价；仅在全年刷新次数明确时计算全年每 GB 单价。</li>
+          <li><strong>一次性不限时套餐：</strong>按一次性总价 ÷ 总流量核算，不与月付套餐混排。</li>
+          <li><strong>缺失字段处理：</strong>对于未标明具体月度流量或设备限制的套餐，明确提示以官网结算页为准，绝不按 0GB 计算或参与单价排序。</li>
+        </ul>
+
+        <h2>三、商业披露与链接规范</h2>
+        <p>
+          本站部分指向服务商官网的注册入口包含推广邀请参数。为保障读者透明度和跳转安全，全站商业推广链接统一添加 <code>target="_blank" rel="sponsored nofollow noopener noreferrer"</code>，同时完整保留各服务商原始注册链接，不设额外隐蔽跳转页。
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

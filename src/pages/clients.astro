@@ -1,0 +1,136 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const clientArticles = (await getCollection('articles')).filter((a) => a.data.category === 'clients');
+
+const clients = [
+  {
+    name: 'Clash Verge Rev',
+    role: '图形界面（内置 Mihomo 内核）',
+    platforms: 'Windows / macOS / Linux',
+    protocols: 'VLESS、VMess、Trojan、Shadowsocks、Hysteria2',
+    status: '社区活跃维护',
+    note: '桌面端当前主力开源客户端，支持 TUN 模式、规则覆写与订阅定时更新。',
+  },
+  {
+    name: 'FlClash',
+    role: '多端统一图形界面（Mihomo 内核）',
+    platforms: 'Windows / macOS / Linux / Android',
+    protocols: 'VLESS、VMess、Trojan、Shadowsocks、Hysteria2',
+    status: '社区活跃维护',
+    note: '基于 Flutter 构建，桌面与安卓界面体验一致，适合跨设备新手。',
+  },
+  {
+    name: 'Shadowrocket',
+    role: '商业图形客户端',
+    platforms: 'iOS / iPadOS / visionOS',
+    protocols: 'SS、VMess、VLESS、Trojan、Hysteria2、WireGuard',
+    status: 'App Store 外区持续更新',
+    note: 'iOS 生态普及率最高的轻量代理工具，需使用非中国大陆 Apple ID 购买下载。',
+  },
+  {
+    name: 'v2rayN',
+    role: '图形界面（支持 Xray / sing-box 内核）',
+    platforms: 'Windows / Linux / macOS',
+    protocols: 'VLESS Reality、VMess、Trojan、Hysteria2、TUIC',
+    status: '社区活跃维护',
+    note: 'Windows 经典工具，适合多内核切换与原生 Xray / sing-box 协议调试。',
+  },
+  {
+    name: 'sing-box（GUI / CLI）',
+    role: '新一代统一代理内核',
+    platforms: '全平台（含 iOS / Android / OpenWrt）',
+    protocols: 'VLESS、Hysteria2、TUIC、ShadowTLS、WireGuard',
+    status: '官方持续维护',
+    note: '内存占用低、协议覆盖全，是现代路由器与移动端高性能客户端的常用底层内核。',
+  },
+  {
+    name: '服务商自研客户端（如快狸客户端）',
+    role: '服务商定制一键应用',
+    platforms: '桌面与移动端（以官网下载页为准）',
+    protocols: '内置优化订阅与节点同步',
+    status: '由对应服务商维护',
+    note: '省去手动复制订阅与配置规则步骤，适合零配置门槛的新手用户。',
+  },
+];
+---
+
+<BaseLayout
+  title="代理客户端百科｜Windows、macOS、iOS 与 Android 主流软件与内核指南"
+  description="区分图形界面、底层内核（Mihomo/sing-box/Xray）与服务商自研应用，对比 Clash Verge Rev、FlClash、Shadowrocket 与 v2rayN 平台兼容性。"
+  canonicalPath="/clients/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '客户端百科', href: '/clients/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <ol class="breadcrumbs">
+        <li><a href="/">首页</a></li>
+        <li aria-current="page">客户端百科</li>
+      </ol>
+
+      <span class="sig-tag">SIG-07 · CLIENT ENCYCLOPEDIA</span>
+      <h1>代理客户端百科：内核与图形界面选型</h1>
+
+      <div class="answer-box">
+        <span class="answer-box__label">核心结论 · ANSWER-FIRST</span>
+        <p>
+          选客户端先区分<strong>底层内核（Mihomo、sing-box、Xray）</strong>与<strong>图形壳应用</strong>。Windows/macOS 推荐 <strong>Clash Verge Rev</strong> 或 <strong>FlClash</strong>；iOS 推荐 <strong>Shadowrocket</strong>；Android 推荐 <strong>FlClash</strong> 或 <strong>Clash Meta for Android</strong>；不愿手动配置订阅的新手可直接选用快狸等品牌提供的自研一键客户端。
+        </p>
+      </div>
+
+      <h2>一、主流跨平台客户端兼容对照表</h2>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>客户端名称</th>
+              <th>软件定位</th>
+              <th>支持平台</th>
+              <th>常见协议支持</th>
+              <th>维护状态</th>
+              <th>选型说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            {clients.map((c) => (
+              <tr>
+                <td><strong>{c.name}</strong></td>
+                <td>{c.role}</td>
+                <td class="mono">{c.platforms}</td>
+                <td>{c.protocols}</td>
+                <td>{c.status}</td>
+                <td>{c.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="table-hint">提示：左右滑动查看完整客户端对比表。</p>
+
+      <div class="panel" style="margin-top:24px;">
+        <h3>安全下载与权限提示</h3>
+        <p style="margin:0;">
+          开源客户端请仅从官方 GitHub Releases 仓库获取，核对 SHA-256 校验值，切勿在搜索引擎广告中下载来路不明的二次打包安装包。启用 TUN 虚拟网卡模式时，系统会请求管理员/VPN 配置文件权限，属于正常接管网络栈行为。
+        </p>
+      </div>
+
+      {clientArticles.length > 0 && (
+        <>
+          <h2 style="margin-top:36px;">二、客户端深度配置指南</h2>
+          <div class="grid-2">
+            {clientArticles.map((post) => (
+              <article class="panel">
+                <h3><a href={`/articles/${post.id}/`}>{post.data.title}</a></h3>
+                <p style="margin:0;font-size:0.92rem;">{post.data.summaryAnswer}</p>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  </section>
+</BaseLayout>

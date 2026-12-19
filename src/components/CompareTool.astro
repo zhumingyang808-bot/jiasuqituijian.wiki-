@@ -1,0 +1,283 @@
+---
+import { BRANDS } from '../data/brands';
+import { AFFILIATE_REL, AFFILIATE_TARGET } from '../data/affiliate';
+import { formatPerGb, formatYuan } from '../lib/pricing';
+
+const compareData = BRANDS.map((b) => {
+  const monthly = b.plans.find((p) => p.billingCycle === 'monthly');
+  const yearly = b.plans.find((p) => p.billingCycle === 'yearly');
+  const onetime = b.plans.find((p) => p.billingCycle === 'onetime');
+  const mPrice = monthly ? (monthly.discountedPrice ?? monthly.originalPrice) : null;
+  const yPrice = yearly ? (yearly.discountedPrice ?? yearly.originalPrice) : null;
+  const oPrice = onetime ? (onetime.discountedPrice ?? onetime.originalPrice) : null;
+
+  return {
+    id: b.id,
+    rank: b.rank,
+    name: b.name,
+    slug: b.slug,
+    url: b.affiliate.url,
+    couponCode: b.couponCode || '暂无公开码',
+    monthlyText: monthly
+      ? `${formatYuan(mPrice)}/月${monthly.trafficGb ? ` · ${monthly.trafficGb}GB` : ''}`
+      : '无月付档',
+    yearlyText: yearly
+      ? `${formatYuan(yPrice)}/年（折合 ${formatYuan((yPrice ?? 0) / 12)}/月）`
+      : '无公开年付档',
+    onetimeText: onetime
+      ? `${formatYuan(oPrice)}${onetime.trafficGb ? ` · ${onetime.trafficGb}GB` : ''}`
+      : '无不限时包',
+    perGbText: formatPerGb(b.primaryMetrics.pricePerGb),
+    lineType: b.lineType,
+    regions: b.regions.slice(0, 3).join(' / '),
+    clients: b.clients.slice(0, 3).join('、'),
+    scenarios: b.scenarios.join(' / '),
+  };
+});
+---
+
+<div class="compare-workbench panel" id="compare-workbench">
+  <div class="compare-head">
+    <div>
+      <span class="sig-tag sig-tag--cyan">TOOL-02 · MULTI-BRAND COMPARATOR</span>
+      <h3>多品牌套餐横向比较器</h3>
+      <p>最多同时勾选 4 家品牌横向比对。月付、年付折合月均与一次性总价严格分列，杜绝跨周期混排。</p>
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" id="compare-clear">清空重选</button>
+  </div>
+
+  <div class="compare-picker" role="group" aria-label="选择要对比的品牌（最多 4 家）" id="compare-picker">
+    {compareData.map((b, idx) => (
+      <label class="picker-chip">
+        <input type="checkbox" value={b.id} checked={idx < 3} />
+        <span class="mono">#{b.rank}</span>
+        <span>{b.name}</span>
+      </label>
+    ))}
+  </div>
+
+  <div class="table-scroll" id="compare-table-wrap">
+    <table class="data-table" id="compare-table">
+      <thead>
+        <tr>
+          <th>对比维度</th>
+          <th>快狸 (#1)</th>
+          <th>极连云 (#2)</th>
+          <th>光年梯 (#3)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>月付入门</strong></td>
+          <td class="mono">{compareData[0].monthlyText}</td>
+          <td class="mono">{compareData[1].monthlyText}</td>
+          <td class="mono">{compareData[2].monthlyText}</td>
+        </tr>
+        <tr>
+          <td><strong>年付方案</strong></td>
+          <td class="mono">{compareData[0].yearlyText}</td>
+          <td class="mono">{compareData[1].yearlyText}</td>
+          <td class="mono">{compareData[2].yearlyText}</td>
+        </tr>
+        <tr>
+          <td><strong>一次性不限时</strong></td>
+          <td class="mono">{compareData[0].onetimeText}</td>
+          <td class="mono">{compareData[1].onetimeText}</td>
+          <td class="mono">{compareData[2].onetimeText}</td>
+        </tr>
+        <tr>
+          <td><strong>主力档每 GB 成本</strong></td>
+          <td class="mono">{compareData[0].perGbText}</td>
+          <td class="mono">{compareData[1].perGbText}</td>
+          <td class="mono">{compareData[2].perGbText}</td>
+        </tr>
+        <tr>
+          <td><strong>线路架构</strong></td>
+          <td>{compareData[0].lineType}</td>
+          <td>{compareData[1].lineType}</td>
+          <td>{compareData[2].lineType}</td>
+        </tr>
+        <tr>
+          <td><strong>节点地区</strong></td>
+          <td>{compareData[0].regions}</td>
+          <td>{compareData[1].regions}</td>
+          <td>{compareData[2].regions}</td>
+        </tr>
+        <tr>
+          <td><strong>客户端兼容</strong></td>
+          <td>{compareData[0].clients}</td>
+          <td>{compareData[1].clients}</td>
+          <td>{compareData[2].clients}</td>
+        </tr>
+        <tr>
+          <td><strong>优惠码</strong></td>
+          <td class="mono">{compareData[0].couponCode}</td>
+          <td class="mono">{compareData[1].couponCode}</td>
+          <td class="mono">{compareData[2].couponCode}</td>
+        </tr>
+        <tr>
+          <td><strong>直达入口</strong></td>
+          <td>
+            <a href={compareData[0].url} target={AFFILIATE_TARGET} rel={AFFILIATE_REL} class="btn btn-primary btn-sm" data-affiliate-brand={compareData[0].id}>前往官网</a>
+          </td>
+          <td>
+            <a href={compareData[1].url} target={AFFILIATE_TARGET} rel={AFFILIATE_REL} class="btn btn-primary btn-sm" data-affiliate-brand={compareData[1].id}>前往官网</a>
+          </td>
+          <td>
+            <a href={compareData[2].url} target={AFFILIATE_TARGET} rel={AFFILIATE_REL} class="btn btn-primary btn-sm" data-affiliate-brand={compareData[2].id}>前往官网</a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-hint">提示：小屏可左右滑动表格查看完整横向对比。</p>
+</div>
+
+<script is:inline define:vars={{ compareData, AFFILIATE_REL, AFFILIATE_TARGET }}>
+  (() => {
+    const picker = document.getElementById('compare-picker');
+    const table = document.getElementById('compare-table');
+    const clearBtn = document.getElementById('compare-clear');
+    if (!picker || !table) return;
+
+    const STORAGE_KEY = 'jsqtj_compare_ids_v1';
+    const byId = new Map(compareData.map((item) => [item.id, item]));
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getCheckedIds() {
+      return Array.from(picker.querySelectorAll('input[type="checkbox"]:checked')).map((el) => el.value);
+    }
+
+    function syncCheckboxes(ids) {
+      const set = new Set(ids);
+      picker.querySelectorAll('input[type="checkbox"]').forEach((el) => {
+        el.checked = set.has(el.value);
+      });
+    }
+
+    function render(ids) {
+      const items = ids.map((id) => byId.get(id)).filter(Boolean);
+      if (items.length === 0) {
+        table.innerHTML = '<tbody><tr><td style="padding:20px;text-align:center;">请在上方勾选 1–4 家品牌开始横向比较。</td></tr></tbody>';
+        return;
+      }
+
+      const headCells = items
+        .map((b) => `<th><a href="/brands/${escapeHtml(b.slug)}/" style="color:#fff;">${escapeHtml(b.name)} (#${b.rank})</a></th>`)
+        .join('');
+
+      const rows = [
+        ['月付入门', (b) => `<span class="mono">${escapeHtml(b.monthlyText)}</span>`],
+        ['年付方案', (b) => `<span class="mono">${escapeHtml(b.yearlyText)}</span>`],
+        ['一次性不限时', (b) => `<span class="mono">${escapeHtml(b.onetimeText)}</span>`],
+        ['主力档每 GB 成本', (b) => `<strong class="mono">${escapeHtml(b.perGbText)}</strong>`],
+        ['线路架构', (b) => escapeHtml(b.lineType)],
+        ['节点地区', (b) => escapeHtml(b.regions)],
+        ['客户端兼容', (b) => escapeHtml(b.clients)],
+        ['适用场景', (b) => escapeHtml(b.scenarios)],
+        ['优惠码', (b) => `<span class="mono">${escapeHtml(b.couponCode)}</span>`],
+        [
+          '直达入口',
+          (b) =>
+            `<div style="display:flex;flex-wrap:wrap;gap:6px;"><a href="/brands/${escapeHtml(b.slug)}/" class="btn btn-outline btn-sm">档案</a><a href="${escapeHtml(b.url)}" target="${AFFILIATE_TARGET}" rel="${AFFILIATE_REL}" class="btn btn-primary btn-sm" data-affiliate-brand="${escapeHtml(b.id)}">前往官网</a></div>`,
+        ],
+      ];
+
+      const bodyHtml = rows
+        .map(([label, fn]) => `<tr><td><strong>${label}</strong></td>${items.map((b) => `<td>${fn(b)}</td>`).join('')}</tr>`)
+        .join('');
+
+      table.innerHTML = `<thead><tr><th>对比维度</th>${headCells}</tr></thead><tbody>${bodyHtml}</tbody>`;
+    }
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (Array.isArray(saved) && saved.length > 0 && saved.every((id) => byId.has(id))) {
+        syncCheckboxes(saved.slice(0, 4));
+        render(saved.slice(0, 4));
+      }
+    } catch {}
+
+    picker.addEventListener('change', (e) => {
+      const target = e.target;
+      if (!(target instanceof HTMLInputElement)) return;
+      const ids = getCheckedIds();
+      if (ids.length > 4) {
+        target.checked = false;
+        return;
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+      } catch {}
+      render(ids);
+    });
+
+    clearBtn?.addEventListener('click', () => {
+      syncCheckboxes([]);
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {}
+      render([]);
+    });
+  })();
+</script>
+
+<style>
+  .compare-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .compare-head h3 {
+    margin: 6px 0 4px;
+  }
+
+  .compare-head p {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  .compare-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding: 12px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    max-height: 180px;
+    overflow-y: auto;
+  }
+
+  .picker-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    background: var(--bg-surface);
+    font-size: 0.85rem;
+    cursor: pointer;
+    min-height: 36px;
+  }
+
+  .picker-chip:has(input:checked) {
+    border-color: var(--accent-signal);
+    background: var(--accent-signal-soft);
+    color: var(--accent-signal);
+    font-weight: 700;
+  }
+</style>

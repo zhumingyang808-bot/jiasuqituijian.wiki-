@@ -1,0 +1,68 @@
+---
+import AffiliateLink from './AffiliateLink.astro';
+import BrandLogo from './BrandLogo.astro';
+import type { EnrichedBrand } from '../data/brands';
+import { formatCycleLabel, formatPerGb, formatYuan } from '../lib/pricing';
+
+interface Props {
+  brands: EnrichedBrand[];
+  showPerGb?: boolean;
+}
+
+const { brands, showPerGb = true } = Astro.props;
+---
+
+<div class="table-scroll">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>顺位</th>
+        <th>品牌</th>
+        <th>代表套餐</th>
+        <th>实付参考价</th>
+        <th>周期 / 流量</th>
+        {showPerGb && <th>每 GB 单价</th>}
+        <th>优惠码</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {brands.map((b) => (
+        <tr>
+          <td class="mono"><strong>#{String(b.rank).padStart(2, '0')}</strong></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <BrandLogo name={b.name} rank={b.rank} size={30} />
+              <div>
+                <a href={`/brands/${b.slug}/`} style="font-weight:800;color:var(--ink-primary);">{b.name}</a>
+                <div style="font-size:0.76rem;color:var(--ink-muted);">{b.lineType}</div>
+              </div>
+            </div>
+          </td>
+          <td>{b.primaryPlan.name}</td>
+          <td class="mono" style="font-weight:800;color:var(--accent-action);">
+            {formatYuan(b.primaryMetrics.effectivePrice ?? b.primaryPlan.originalPrice)}
+          </td>
+          <td class="mono">
+            {formatCycleLabel(b.primaryPlan.billingCycle)} · {b.primaryPlan.trafficGb ? `${b.primaryPlan.trafficGb} GB` : '见官网'}
+          </td>
+          {showPerGb && <td class="mono">{formatPerGb(b.primaryMetrics.pricePerGb)}</td>}
+          <td>
+            {b.couponCode ? (
+              <button type="button" class="coupon-chip" data-copy-code={b.couponCode}>{b.couponCode}</button>
+            ) : (
+              <span style="color:var(--ink-muted);">—</span>
+            )}
+          </td>
+          <td>
+            <div style="display:flex;gap:6px;">
+              <a href={`/brands/${b.slug}/`} class="btn btn-outline btn-sm">档案</a>
+              <AffiliateLink brandId={b.id} label="官网" />
+            </div>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+<p class="table-hint">提示：小屏可左右滑动表格查看全部列。</p>

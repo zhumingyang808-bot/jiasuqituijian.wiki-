@@ -1,0 +1,250 @@
+---
+/**
+ * 工具四 · 六步网络问题排查中心
+ * 覆盖：设备 → 客户端 → 订阅 → 节点 → DNS → 网络环境
+ */
+const STAGES = [
+  {
+    id: 'device',
+    step: '01',
+    name: '设备与系统时间',
+    symptom: '全部节点超时或 TLS 握手失败',
+    checks: [
+      '检查系统日期、时区与自动同步时间（误差超过 60 秒会导致 VMess/VLESS/TLS 认证失败）。',
+      '确认没有同时开启两款 VPN、游戏加速器或浏览器代理插件造成端口冲突。',
+      '在 Windows/macOS 上临时关闭第三方防火墙拦截，核验是否为本机放行策略导致。',
+    ],
+    recovery: '校准系统时间并退出冲突代理软件，仅保留一个主客户端测试。',
+    articleHref: '/articles/troubleshoot-node-timeout/',
+  },
+  {
+    id: 'client',
+    step: '02',
+    name: '客户端与内核模式',
+    symptom: '浏览器可访问但终端/桌面软件无法走代理',
+    checks: [
+      '确认已开启「系统代理」或需要接管全局流量的「TUN 虚拟网卡模式」。',
+      '检查客户端内核版本（Mihomo / sing-box）是否过旧导致不支持 VLESS Reality 或 Hysteria2。',
+      '确认代理模式位于「规则（Rule）」或「全局（Global）」，而非「直连（Direct）」。',
+    ],
+    recovery: '升级至官方最新稳定版客户端，桌面命令行或 AI 桌面应用建议开启 TUN 模式。',
+    articleHref: '/clients/',
+  },
+  {
+    id: 'subscription',
+    step: '03',
+    name: '订阅更新与 403 报错',
+    symptom: '拉取订阅失败、返回 403/404 或节点列表为空',
+    checks: [
+      '核实套餐是否在有效期内且剩余流量大于 0。',
+      '关闭当前已失效的系统代理后重新更新订阅（避免“借坏节点拉订阅”形成死循环）。',
+      '检查订阅链接是否复制完整，或在客户端设置中勾选允许跟随重定向 / 切换 User-Agent。',
+    ],
+    recovery: '直连状态下更新订阅，若域名被本地 DNS 污染可尝试更换手机热点更新一次节点。',
+    articleHref: '/articles/troubleshoot-subscription-403/',
+  },
+  {
+    id: 'node',
+    step: '04',
+    name: '节点选择与 AI/流媒体拦截',
+    symptom: '网页能打开但 ChatGPT、Gemini 或 Netflix 提示地区不可用',
+    checks: [
+      '切换至明确支持 AI 解锁的日本、新加坡、台湾或美国节点（避开香港节点访问 OpenAI）。',
+      '在客户端分流规则中确认 openai.com、chatgpt.com、anthropic.com 走指定解锁策略组。',
+      '开启浏览器无痕窗口清除旧地区 Cookie，排除账号缓存地区判定。',
+    ],
+    recovery: '使用日本/新加坡/美国落地节点配合无痕模式复测，高频需求可考虑独立静态家宽。',
+    articleHref: '/articles/ai-tools-network-guide/',
+  },
+  {
+    id: 'dns',
+    step: '05',
+    name: 'DNS 泄漏与解析异常',
+    symptom: '域名解析极慢、部分海外站点打不开或地区定位漂移',
+    checks: [
+      '检查客户端是否启用了 Fake-IP 或加密 DNS（DoH / DoT），避免本地 ISP 返回污染 IP。',
+      '在浏览器设置中关闭与客户端冲突的「安全 DNS」或统一交由客户端内核接管。',
+      '核查本地网络适配器是否存在残留的旧静态 DNS 地址。',
+    ],
+    recovery: '在 Mihomo/sing-box 中启用标准 Fake-IP + 分流 DNS 配置并重启核心。',
+    articleHref: '/articles/dns-leak-and-routing/',
+  },
+  {
+    id: 'network',
+    step: '06',
+    name: '本地宽带与晚高峰环境',
+    symptom: '白天正常、晚上 20:00–23:00 明显卡顿或丢包',
+    checks: [
+      '分别用宽带 Wi-Fi 与手机 5G 流量测试同一节点，区分是本地运营商出口拥堵还是节点故障。',
+      '若普通直连/公网中转晚高峰抖动明显，优先切换至 IEPL / IPLC 专线节点。',
+      '检查路由器是否开启了过激的 QoS 或双层 NAT 限速。',
+    ],
+    recovery: '晚高峰重度办公优先选择 IEPL/IPLC 专线服务商，并准备一条不限时备用订阅。',
+    articleHref: '/stable/',
+  },
+];
+---
+
+<div class="diag-workbench panel" id="troubleshoot-tool">
+  <span class="sig-tag">TOOL-04 · 6-STAGE NETWORK DIAGNOSTIC</span>
+  <h3>六步网络问题排查仪</h3>
+  <p>按「设备 → 客户端 → 订阅 → 节点 → DNS → 网络环境」点击对应故障阶段，获取可执行检查项与恢复步骤。</p>
+
+  <div class="diag-tabs" role="tablist" aria-label="网络排查阶段">
+    {STAGES.map((s, i) => (
+      <button
+        type="button"
+        role="tab"
+        class={`diag-tab ${i === 0 ? 'is-active' : ''}`}
+        aria-selected={i === 0 ? 'true' : 'false'}
+        data-stage-btn={s.id}
+      >
+        <span class="mono">{s.step}</span>
+        <span>{s.name}</span>
+      </button>
+    ))}
+  </div>
+
+  <div class="diag-panels">
+    {STAGES.map((s, i) => (
+      <section class="diag-panel" data-stage-panel={s.id} hidden={i !== 0}>
+        <div class="diag-symptom">
+          <strong>典型现象：</strong>{s.symptom}
+        </div>
+        <ol class="diag-checks">
+          {s.checks.map((c) => (
+            <li>{c}</li>
+          ))}
+        </ol>
+        <div class="diag-recovery">
+          <strong>恢复建议：</strong>{s.recovery}
+        </div>
+        <div class="diag-more">
+          <a href={s.articleHref} class="btn btn-signal btn-sm">查看对应深度排查指南</a>
+        </div>
+      </section>
+    ))}
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.getElementById('troubleshoot-tool');
+    if (!root) return;
+    const btns = root.querySelectorAll('[data-stage-btn]');
+    const panels = root.querySelectorAll('[data-stage-panel]');
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-stage-btn');
+        btns.forEach((b) => {
+          const active = b.getAttribute('data-stage-btn') === id;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        panels.forEach((p) => {
+          p.hidden = p.getAttribute('data-stage-panel') !== id;
+        });
+      });
+    });
+  })();
+</script>
+
+<style>
+  .diag-workbench h3 {
+    margin: 6px 0 4px;
+  }
+
+  .diag-workbench > p {
+    font-size: 0.92rem;
+    margin-bottom: 16px;
+  }
+
+  .diag-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  @media (min-width: 768px) {
+    .diag-tabs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .diag-tabs {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  .diag-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-height: 54px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    background: var(--bg-canvas);
+    color: var(--ink-secondary);
+    cursor: pointer;
+    text-align: left;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  .diag-tab .mono {
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+  }
+
+  .diag-tab.is-active {
+    background: var(--bg-navy);
+    border-color: var(--bg-navy);
+    color: #ffffff;
+  }
+
+  .diag-tab.is-active .mono {
+    color: #38bdf8;
+  }
+
+  .diag-panel {
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 18px;
+  }
+
+  .diag-symptom {
+    padding: 10px 12px;
+    background: var(--accent-action-soft);
+    border-left: 4px solid var(--accent-action);
+    border-radius: 4px;
+    margin-bottom: 14px;
+    font-size: 0.94rem;
+    color: var(--ink-primary);
+  }
+
+  .diag-checks {
+    margin: 0 0 14px;
+    padding-left: 1.3rem;
+    color: var(--ink-secondary);
+  }
+
+  .diag-checks li {
+    margin-bottom: 8px;
+  }
+
+  .diag-recovery {
+    padding: 10px 12px;
+    background: var(--accent-cyan-soft);
+    border-left: 4px solid var(--accent-cyan);
+    border-radius: 4px;
+    margin-bottom: 14px;
+    font-size: 0.94rem;
+    color: var(--ink-primary);
+  }
+</style>

@@ -1,0 +1,56 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const allArticles = (await getCollection('articles')).sort((a, b) =>
+  b.data.updatedAt.localeCompare(a.data.updatedAt)
+);
+
+const categoryLabels: Record<string, string> = {
+  pillar: '核心支柱',
+  review: '品牌深评',
+  vpn: 'VPN 专题',
+  clients: '客户端百科',
+  tutorials: '使用教程',
+  technology: '网络技术',
+  troubleshoot: '故障排查',
+  knowledge: '知识文章',
+};
+---
+
+<BaseLayout
+  title="网络加速知识库｜机场科普、选型方法论、客户端与排障全集"
+  description="汇总加速器推荐全站独立深度文章与知识指南，涵盖套餐成本核算、AI 工具网络、专线原理、客户端配置与常见故障排障。"
+  canonicalPath="/knowledge/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '知识库', href: '/knowledge/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <ol class="breadcrumbs">
+        <li><a href="/">首页</a></li>
+        <li aria-current="page">知识库</li>
+      </ol>
+
+      <span class="sig-tag">SIG-12 · KNOWLEDGE BASE</span>
+      <h1>网络加速知识库（共 {allArticles.length} 篇独立文章）</h1>
+      <p>每篇文章聚焦单一独立搜索意图，采用结论先行（Answer-First）结构，与全站品牌数据库及选型工具互联。</p>
+
+      <div class="grid-2">
+        {allArticles.map((post) => (
+          <article class="panel">
+            <div class="mono" style="font-size:0.78rem;color:var(--accent-signal);font-weight:700;margin-bottom:6px;">
+              {categoryLabels[post.data.category] || post.data.category} · 更新于 {post.data.updatedAt} · 约 {post.data.readingMinutes} 分钟
+            </div>
+            <h2 style="font-size:1.18rem;margin-bottom:8px;">
+              <a href={`/articles/${post.id}/`}>{post.data.title}</a>
+            </h2>
+            <p style="margin:0;font-size:0.92rem;">{post.data.summaryAnswer}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

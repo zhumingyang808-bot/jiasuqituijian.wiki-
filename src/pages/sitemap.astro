@@ -1,0 +1,79 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BRANDS } from '../data/brands';
+import { CATEGORIES, SCENARIO_HUBS } from '../data/categories';
+
+const allArticles = (await getCollection('articles')).sort((a, b) =>
+  a.data.title.localeCompare(b.data.title, 'zh-CN')
+);
+---
+
+<BaseLayout
+  title="HTML 网站地图｜加速器推荐全站栏目、30 家品牌与文章总览"
+  description="加速器推荐（jiasuqituijian.wiki）完整 HTML 网站地图，提供全部核心栏目、细分场景专题、30 家品牌独立档案与知识库文章直达链接。"
+  canonicalPath="/sitemap/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: 'HTML 网站地图', href: '/sitemap/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <ol class="breadcrumbs">
+        <li><a href="/">首页</a></li>
+        <li aria-current="page">HTML 网站地图</li>
+      </ol>
+
+      <span class="sig-tag">HTML SITEMAP</span>
+      <h1>全站 HTML 网站地图</h1>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h2>核心栏目与场景专题</h2>
+          <ul>
+            <li><a href="/">首页 · 高速信号实验室</a></li>
+            {CATEGORIES.map((c) => (
+              <li><a href={c.href}>{c.name}</a></li>
+            ))}
+            {SCENARIO_HUBS.map((s) => (
+              <li><a href={s.href}>{s.title}</a></li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h2>站点说明与订阅入口</h2>
+          <ul>
+            <li><a href="/about/">关于与编辑方法</a></li>
+            <li><a href="/changelog/">网站更新记录</a></li>
+            <li><a href="/corrections/">信息纠错说明</a></li>
+            <li><a href="/privacy/">隐私政策</a></li>
+            <li><a href="/disclaimer/">免责与合作声明</a></li>
+            <li><a href="/search/">站内全文搜索</a></li>
+            <li><a href="/sitemap-index.xml">XML Sitemap 索引</a></li>
+            <li><a href="/rss.xml">RSS 订阅源</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:20px;">
+        <h2>30 家品牌独立档案</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;">
+          {BRANDS.map((b) => (
+            <a href={`/brands/${b.slug}/`}>#{String(b.rank).padStart(2, '0')} {b.name}</a>
+          ))}
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:20px;">
+        <h2>全部深度指南与知识文章（{allArticles.length} 篇）</h2>
+        <ul>
+          {allArticles.map((post) => (
+            <li><a href={`/articles/${post.id}/`}>{post.data.title}</a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

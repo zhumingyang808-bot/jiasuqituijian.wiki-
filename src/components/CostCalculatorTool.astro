@@ -1,0 +1,251 @@
+---
+/**
+ * 工具三 · 分周期套餐成本计算器
+ * 严格区分月付、年付（总价与折合月均）与一次性不限时总价，禁止 NaN/Infinity/非法值。
+ */
+---
+
+<div class="calc-workbench panel" id="cost-calculator">
+  <span class="sig-tag sig-tag--orange">TOOL-03 · COST LEDGER CALCULATOR</span>
+  <h3>套餐真实成本计算器</h3>
+  <p>输入套餐金额、流量、优惠折扣、倍率与预计实际利用率，核算名义每 GB 成本与真实消费单价。</p>
+
+  <form class="calc-grid" id="calc-form" novalidate>
+    <label class="field">
+      <span>计费周期</span>
+      <select id="calc-cycle" name="cycle">
+        <option value="monthly">月付（按月结算）</option>
+        <option value="yearly">年付（按年一次支付）</option>
+        <option value="onetime">一次性不限时流量包</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span>套餐原价（人民币元）</span>
+      <input type="number" id="calc-amount" value="22" min="0.01" step="0.01" required />
+    </label>
+
+    <label class="field">
+      <span>周期总流量（GB）</span>
+      <input type="number" id="calc-traffic" value="150" min="1" step="1" required />
+    </label>
+
+    <label class="field">
+      <span>优惠折扣（%，100=原价，80=8折）</span>
+      <input type="number" id="calc-discount" value="80" min="1" max="100" step="1" />
+    </label>
+
+    <label class="field">
+      <span>节点流量倍率（如 1、1.5、2）</span>
+      <input type="number" id="calc-multiplier" value="1" min="0.1" max="100" step="0.1" />
+    </label>
+
+    <label class="field">
+      <span>预计实际利用率（%）</span>
+      <input type="number" id="calc-usage" value="70" min="1" max="100" step="5" />
+    </label>
+  </form>
+
+  <div class="calc-error" id="calc-error" role="alert" hidden></div>
+
+  <div class="calc-output" id="calc-output" aria-live="polite">
+    <div class="calc-metric">
+      <span>折后实际付款</span>
+      <strong class="mono" id="out-effective">¥17.60</strong>
+    </div>
+    <div class="calc-metric">
+      <span>折合月均支出</span>
+      <strong class="mono" id="out-monthly">¥17.60/月</strong>
+    </div>
+    <div class="calc-metric">
+      <span>倍率后可用流量</span>
+      <strong class="mono" id="out-usable">150 GB</strong>
+    </div>
+    <div class="calc-metric">
+      <span>名义每 GB 单价</span>
+      <strong class="mono" id="out-nominal">¥0.1173/GB</strong>
+    </div>
+    <div class="calc-metric calc-metric--accent">
+      <span>按利用率真实每 GB</span>
+      <strong class="mono" id="out-actual">¥0.1676/GB</strong>
+    </div>
+  </div>
+  <p class="calc-formula mono" id="calc-formula">
+    公式：实付金额 = 原价 × 折扣；实际可用流量 = 标称流量 ÷ 倍率；真实每 GB = 实付金额 ÷ (可用流量 × 利用率)
+  </p>
+</div>
+
+<script is:inline>
+  (() => {
+    const form = document.getElementById('calc-form');
+    if (!form) return;
+
+    const cycleEl = document.getElementById('calc-cycle');
+    const amountEl = document.getElementById('calc-amount');
+    const trafficEl = document.getElementById('calc-traffic');
+    const discountEl = document.getElementById('calc-discount');
+    const multEl = document.getElementById('calc-multiplier');
+    const usageEl = document.getElementById('calc-usage');
+    const errEl = document.getElementById('calc-error');
+    const outEl = document.getElementById('calc-output');
+
+    const round2 = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
+    const round4 = (v) => Math.round((v + Number.EPSILON) * 10000) / 10000;
+
+    function recalc() {
+      const cycle = cycleEl.value;
+      const amount = Number(amountEl.value);
+      const traffic = Number(trafficEl.value);
+      const discount = discountEl.value === '' ? 100 : Number(discountEl.value);
+      const mult = multEl.value === '' ? 1 : Number(multEl.value);
+      const usage = usageEl.value === '' ? 100 : Number(usageEl.value);
+
+      let err = '';
+      if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000) {
+        err = '请输入大于 0 且不超过 1,000,000 的有效套餐金额。';
+      } else if (!Number.isFinite(traffic) || traffic <= 0 || traffic > 10000000) {
+        err = '请输入大于 0 且不超过 10,000,000 GB 的有效流量。';
+      } else if (!Number.isFinite(discount) || discount <= 0 || discount > 100) {
+        err = '优惠折扣须在 1%–100% 之间（如 80 代表 8 折）。';
+      } else if (!Number.isFinite(mult) || mult <= 0 || mult > 100) {
+        err = '节点流量倍率须在 0.1–100 之间。';
+      } else if (!Number.isFinite(usage) || usage <= 0 || usage > 100) {
+        err = '预计实际利用率须在 1%–100% 之间。';
+      }
+
+      if (err) {
+        errEl.textContent = err;
+        errEl.hidden = false;
+        outEl.style.opacity = '0.45';
+        return;
+      }
+
+      const effective = round2(amount * (discount / 100));
+      const usable = round2(traffic / mult);
+      const consumed = round2(usable * (usage / 100));
+      if (usable <= 0 || consumed <= 0) {
+        errEl.textContent = '计算后的有效流量过低，请检查倍率与利用率。';
+        errEl.hidden = false;
+        outEl.style.opacity = '0.45';
+        return;
+      }
+
+      errEl.hidden = true;
+      outEl.style.opacity = '1';
+
+      const nominal = round4(effective / usable);
+      const actual = round4(effective / consumed);
+
+      document.getElementById('out-effective').textContent = `¥${effective.toFixed(2)}`;
+      document.getElementById('out-monthly').textContent =
+        cycle === 'yearly'
+          ? `¥${round2(effective / 12).toFixed(2)}/月`
+          : cycle === 'monthly'
+            ? `¥${effective.toFixed(2)}/月`
+            : '一次性（不折月）';
+      document.getElementById('out-usable').textContent = `${usable} GB`;
+      document.getElementById('out-nominal').textContent = `¥${nominal.toFixed(4)}/GB`;
+      document.getElementById('out-actual').textContent = `¥${actual.toFixed(4)}/GB`;
+    }
+
+    form.addEventListener('input', recalc);
+    form.addEventListener('change', recalc);
+    recalc();
+  })();
+</script>
+
+<style>
+  .calc-workbench h3 {
+    margin: 6px 0 4px;
+  }
+
+  .calc-workbench > p {
+    font-size: 0.92rem;
+    margin-bottom: 16px;
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  @media (min-width: 640px) {
+    .calc-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 960px) {
+    .calc-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .calc-grid input,
+  .calc-grid select {
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-size: 0.94rem;
+    width: 100%;
+  }
+
+  .calc-error {
+    padding: 10px 14px;
+    border-radius: 6px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+
+  .calc-output {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .calc-metric {
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .calc-metric span {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  .calc-metric strong {
+    font-size: 1.12rem;
+    color: var(--ink-primary);
+  }
+
+  .calc-metric--accent {
+    background: var(--accent-action-soft);
+    border-color: rgba(201, 71, 0, 0.35);
+  }
+
+  .calc-metric--accent strong {
+    color: var(--accent-action);
+  }
+
+  .calc-formula {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+</style>

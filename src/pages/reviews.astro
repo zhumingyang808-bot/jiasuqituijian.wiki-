@@ -1,0 +1,175 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AffiliateLink from '../components/AffiliateLink.astro';
+import BrandLogo from '../components/BrandLogo.astro';
+import { BRANDS, getTopSixBrands } from '../data/brands';
+import { formatCycleLabel, formatPerGb, formatYuan } from '../lib/pricing';
+
+const topSix = getTopSixBrands();
+const reviewArticles = (await getCollection('articles'))
+  .filter((a) => a.data.category === 'review' || a.data.category === 'pillar')
+  .sort((a, b) => b.data.updatedAt.localeCompare(a.data.updatedAt));
+---
+
+<BaseLayout
+  title="机场与加速器深度评测中心｜前六名重点评测与 30 家品牌档案"
+  description="汇总加速器推荐前六名重点品牌深度评测与全量 30 家服务商独立档案，拆解套餐梯度、线路类型、每 GB 成本与适用人群。"
+  canonicalPath="/reviews/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '品牌评测', href: '/reviews/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <ol class="breadcrumbs">
+        <li><a href="/">首页</a></li>
+        <li aria-current="page">品牌评测</li>
+      </ol>
+
+      <span class="sig-tag sig-tag--orange">SIG-05 · BRAND REVIEWS</span>
+      <h1>品牌深度评测中心</h1>
+      <p>优先拆解前六名重点品牌的完整套餐体系与适用边界，并同步提供全部 30 家品牌的独立评测档案入口。</p>
+
+      <div class="section-header">
+        <div>
+          <h2>一、前六名重点品牌评测卡</h2>
+        </div>
+        <a href="/ranking/" class="btn btn-outline btn-sm">查看完整排行榜 →</a>
+      </div>
+
+      <div class="grid-2">
+        {topSix.map((b) => (
+          <article class="panel review-card">
+            <div class="review-card__head">
+              <BrandLogo name={b.name} rank={b.rank} size={42} />
+              <div>
+                <span class="mono rank-tag">TOP #{b.rank}</span>
+                <h3><a href={`/brands/${b.slug}/`}>{b.name}深度评测</a></h3>
+              </div>
+              <span class="mono price-hl">{formatYuan(b.primaryMetrics.effectivePrice ?? b.primaryPlan.originalPrice)}</span>
+            </div>
+            <p>{b.summary}</p>
+            <div class="review-meta mono">
+              <span>{formatCycleLabel(b.primaryPlan.billingCycle)}</span>
+              <span>·</span>
+              <span>{b.primaryPlan.trafficGb ? `${b.primaryPlan.trafficGb} GB` : '见官网'}</span>
+              <span>·</span>
+              <span>{formatPerGb(b.primaryMetrics.pricePerGb)}</span>
+            </div>
+            <div class="review-actions">
+              <a href={`/brands/${b.slug}/`} class="btn btn-signal btn-sm">阅读完整档案</a>
+              <AffiliateLink brandId={b.id} label="前往官网" />
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {reviewArticles.length > 0 && (
+        <>
+          <div class="section-header" style="margin-top:40px;">
+            <div>
+              <h2>二、专题横评与核心选型长文</h2>
+            </div>
+          </div>
+          <div class="grid-2">
+            {reviewArticles.map((post) => (
+              <article class="panel">
+                <div class="mono" style="font-size:0.78rem;color:var(--ink-muted);margin-bottom:6px;">
+                  更新于 {post.data.updatedAt} · 约 {post.data.readingMinutes} 分钟
+                </div>
+                <h3><a href={`/articles/${post.id}/`}>{post.data.title}</a></h3>
+                <p style="margin:0;font-size:0.92rem;">{post.data.summaryAnswer}</p>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+
+      <div class="section-header" style="margin-top:40px;">
+        <div>
+          <h2>三、其余 24 家品牌独立档案索引</h2>
+        </div>
+        <a href="/brands/" class="btn btn-outline btn-sm">进入完整品牌库 →</a>
+      </div>
+      <div class="mini-index panel">
+        {BRANDS.slice(6).map((b) => (
+          <a href={`/brands/${b.slug}/`} class="mini-pill">
+            <span class="mono">#{String(b.rank).padStart(2, '0')}</span> {b.name}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .review-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .review-card__head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .review-card__head h3 {
+    margin: 2px 0 0;
+  }
+
+  .rank-tag {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--accent-signal);
+  }
+
+  .price-hl {
+    margin-left: auto;
+    font-weight: 800;
+    color: var(--accent-action);
+    font-size: 1.05rem;
+  }
+
+  .review-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+
+  .review-actions {
+    margin-top: auto;
+    display: flex;
+    gap: 8px;
+  }
+
+  .mini-index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .mini-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  .mini-pill:hover {
+    border-color: var(--accent-signal);
+    background: var(--accent-signal-soft);
+    text-decoration: none;
+  }
+</style>

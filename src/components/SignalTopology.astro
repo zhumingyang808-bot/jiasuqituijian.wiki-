@@ -1,0 +1,270 @@
+---
+/**
+ * V2.0 原创 3D 深空信号智能控制台（Premium Signal Intelligence Console）
+ * 多层透视空间轨道 + 立体发光核心 + 前后纵深路由弧线 + 玻璃 HUD 数据节点标注。
+ * 纯 SVG + CSS 3D 硬件加速，零重型第三方依赖，完整支持 prefers-reduced-motion。
+ */
+---
+
+<div class="console-3d" aria-label="深空信号实验室三维网络拓扑控制台">
+  <div class="console-3d__chrome">
+    <div class="console-3d__dots" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+    <span class="mono console-3d__title">SIGNAL INTELLIGENCE // 3D TOPOLOGY MATRIX</span>
+    <span class="console-3d__status mono">IEPL · IPLC · VLESS</span>
+  </div>
+
+  <div class="console-3d__viewport">
+    <svg viewBox="0 0 600 410" width="600" height="410" class="console-svg" role="img" aria-label="客户端经多线入口与立体专线核心直连香港、日本、新加坡与美国节点的三维信号拓扑">
+      <defs>
+        <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#36D5E8" stop-opacity="0.55"/>
+          <stop offset="45%" stop-color="#1265E8" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#071426" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="orangeGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#F07832" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#F07832" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="stageBg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#061121"/>
+          <stop offset="55%" stop-color="#0A1B34"/>
+          <stop offset="100%" stop-color="#0D264A"/>
+        </linearGradient>
+        <linearGradient id="beamCyan" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#1265E8"/>
+          <stop offset="60%" stop-color="#36D5E8"/>
+          <stop offset="100%" stop-color="#E0F9FF"/>
+        </linearGradient>
+        <linearGradient id="beamOrange" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#36D5E8"/>
+          <stop offset="50%" stop-color="#1265E8"/>
+          <stop offset="100%" stop-color="#F07832"/>
+        </linearGradient>
+        <linearGradient id="cubeTop" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#7EEBF7"/>
+          <stop offset="100%" stop-color="#1265E8"/>
+        </linearGradient>
+        <linearGradient id="cubeLeft" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1265E8"/>
+          <stop offset="100%" stop-color="#092452"/>
+        </linearGradient>
+        <linearGradient id="cubeRight" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#36D5E8"/>
+          <stop offset="100%" stop-color="#0D3C7A"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="600" height="410" rx="14" fill="url(#stageBg)"/>
+
+      <!-- Deep-space Perspective Floor Grid -->
+      <g stroke="rgba(54,213,232,0.11)" stroke-width="1">
+        <line x1="20" y1="320" x2="300" y2="175"/>
+        <line x1="90" y1="355" x2="370" y2="210"/>
+        <line x1="160" y1="390" x2="440" y2="245"/>
+        <line x1="230" y1="410" x2="510" y2="265"/>
+        <line x1="300" y1="175" x2="580" y2="320"/>
+        <line x1="230" y1="210" x2="510" y2="355"/>
+        <line x1="160" y1="245" x2="440" y2="390"/>
+        <line x1="90" y1="280" x2="370" y2="410"/>
+      </g>
+
+      <!-- Volumetric Ambient Glows -->
+      <circle cx="285" cy="212" r="140" fill="url(#coreGlow)"/>
+      <circle cx="445" cy="316" r="65" fill="url(#orangeGlow)"/>
+
+      <!-- Multi-layer Spatial Orbits -->
+      <ellipse cx="285" cy="218" rx="230" ry="88" fill="none" stroke="rgba(54,213,232,0.18)" stroke-width="1.2" stroke-dasharray="4 6"/>
+      <ellipse cx="285" cy="218" rx="168" ry="62" fill="none" stroke="rgba(18,101,232,0.38)" stroke-width="1.5"/>
+      <ellipse cx="285" cy="218" rx="108" ry="38" fill="none" stroke="rgba(54,213,232,0.45)" stroke-width="1.2" stroke-dasharray="8 5"/>
+
+      <!-- Back-layer subtle depth arcs -->
+      <path d="M 96 274 C 170 285, 220 250, 285 212" fill="none" stroke="rgba(54,213,232,0.22)" stroke-width="1.5"/>
+      <path d="M 285 212 C 360 170, 415 130, 488 94" fill="none" stroke="rgba(54,213,232,0.2)" stroke-width="6" opacity="0.35"/>
+      <path d="M 285 212 C 375 190, 435 182, 506 186" fill="none" stroke="rgba(18,101,232,0.25)" stroke-width="6" opacity="0.35"/>
+
+      <!-- Active Foreground 3D Signal Paths -->
+      <path d="M 96 274 Q 185 186 285 212" fill="none" stroke="url(#beamCyan)" stroke-width="3.2" class="arc-flow"/>
+      <path d="M 285 212 Q 378 122 488 94" fill="none" stroke="#36D5E8" stroke-width="2.8" class="arc-flow"/>
+      <path d="M 285 212 Q 395 168 506 186" fill="none" stroke="#5EA2FF" stroke-width="2.6" class="arc-flow arc-flow--slow"/>
+      <path d="M 285 212 Q 388 238 494 260" fill="none" stroke="#38BDF8" stroke-width="2.4" class="arc-flow"/>
+      <path d="M 285 212 Q 355 290 445 316" fill="none" stroke="url(#beamOrange)" stroke-width="2.8" class="arc-flow arc-flow--orange"/>
+
+      <!-- Origin Client Prism -->
+      <g transform="translate(96,274)">
+        <circle r="24" fill="rgba(54,213,232,0.16)" class="pulse-ring"/>
+        <polygon points="0,-16 15,-8 0,0 -15,-8" fill="#7EEBF7"/>
+        <polygon points="-15,-8 0,0 0,16 -15,8" fill="#1265E8"/>
+        <polygon points="15,-8 0,0 0,16 15,8" fill="#0B3B8C"/>
+        <rect x="-44" y="22" width="88" height="22" rx="5" fill="rgba(7,20,38,0.88)" stroke="rgba(54,213,232,0.45)" stroke-width="1"/>
+        <text x="0" y="37" text-anchor="middle" fill="#E6F4FF" font-size="10.5" font-family="monospace" font-weight="700">MULTI-CLIENT</text>
+      </g>
+
+      <!-- Central Volumetric 3D IEPL/IPLC Core Cube -->
+      <g transform="translate(285,204)" class="core-float">
+        <ellipse cx="0" cy="44" rx="34" ry="11" fill="rgba(54,213,232,0.22)"/>
+        <polygon points="0,-32 30,-15 0,2 -30,-15" fill="url(#cubeTop)" stroke="#E0F9FF" stroke-width="1.2"/>
+        <polygon points="-30,-15 0,2 0,34 -30,17" fill="url(#cubeLeft)" stroke="rgba(126,235,247,0.45)" stroke-width="1"/>
+        <polygon points="30,-15 0,2 0,34 30,17" fill="url(#cubeRight)" stroke="rgba(126,235,247,0.55)" stroke-width="1"/>
+        <rect x="-66" y="42" width="132" height="24" rx="6" fill="rgba(7,20,38,0.92)" stroke="#36D5E8" stroke-width="1.2"/>
+        <text x="0" y="58" text-anchor="middle" fill="#FFFFFF" font-size="11" font-family="monospace" font-weight="800">IEPL / IPLC CORE</text>
+      </g>
+
+      <!-- Exit Nodes with Glass HUD Badges -->
+      <g transform="translate(488,94)">
+        <circle r="13" fill="rgba(54,213,232,0.24)" class="pulse-ring"/>
+        <circle r="6" fill="#36D5E8" stroke="#FFFFFF" stroke-width="1.5"/>
+        <rect x="-76" y="-34" width="134" height="24" rx="6" fill="rgba(11,27,50,0.9)" stroke="rgba(54,213,232,0.55)" stroke-width="1"/>
+        <text x="-9" y="-18" text-anchor="middle" fill="#E6F9FF" font-size="10.5" font-family="monospace" font-weight="700">HK · IEPL 专线</text>
+      </g>
+
+      <g transform="translate(506,186)">
+        <circle r="12" fill="rgba(94,162,255,0.25)" class="pulse-ring"/>
+        <circle r="6" fill="#5EA2FF" stroke="#FFFFFF" stroke-width="1.5"/>
+        <rect x="-76" y="-34" width="134" height="24" rx="6" fill="rgba(11,27,50,0.9)" stroke="rgba(94,162,255,0.55)" stroke-width="1"/>
+        <text x="-9" y="-18" text-anchor="middle" fill="#E6F4FF" font-size="10.5" font-family="monospace" font-weight="700">JP · AI/低延迟</text>
+      </g>
+
+      <g transform="translate(494,260)">
+        <circle r="11" fill="rgba(56,189,248,0.24)" class="pulse-ring"/>
+        <circle r="6" fill="#38BDF8" stroke="#FFFFFF" stroke-width="1.5"/>
+        <rect x="-76" y="-32" width="134" height="24" rx="6" fill="rgba(11,27,50,0.9)" stroke="rgba(56,189,248,0.5)" stroke-width="1"/>
+        <text x="-9" y="-16" text-anchor="middle" fill="#E6F4FF" font-size="10.5" font-family="monospace" font-weight="700">SG · 流媒体解锁</text>
+      </g>
+
+      <g transform="translate(445,316)">
+        <circle r="14" fill="rgba(240,120,50,0.28)" class="pulse-ring"/>
+        <circle r="6.5" fill="#F07832" stroke="#FFFFFF" stroke-width="1.5"/>
+        <rect x="-72" y="14" width="144" height="24" rx="6" fill="rgba(24,18,16,0.92)" stroke="rgba(240,120,50,0.65)" stroke-width="1"/>
+        <text x="0" y="30" text-anchor="middle" fill="#FFE4D1" font-size="10.5" font-family="monospace" font-weight="700">US · 静态住宅家宽</text>
+      </g>
+
+      <!-- Top-left Precision HUD Legend -->
+      <g transform="translate(20,20)">
+        <rect width="186" height="58" rx="8" fill="rgba(7,20,38,0.82)" stroke="rgba(54,213,232,0.28)" stroke-width="1"/>
+        <text x="12" y="21" fill="#36D5E8" font-size="10" font-family="monospace" font-weight="700">PROTOCOL TELEMETRY</text>
+        <text x="12" y="37" fill="#D5E5F7" font-size="10" font-family="monospace">VLESS · Trojan · Hysteria2</text>
+        <text x="12" y="51" fill="#F07832" font-size="10" font-family="monospace">30 BRANDS / 40 PLANS</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="console-3d__footer">
+    <span>月付 · 年付 · 一次性分口径核算</span>
+    <span class="mono" style="color:#36D5E8;">SIGNAL LAB V2.0</span>
+  </div>
+</div>
+
+<style>
+  .console-3d {
+    background: linear-gradient(160deg, rgba(16, 37, 68, 0.85) 0%, rgba(7, 20, 38, 0.96) 100%);
+    border: 1px solid rgba(54, 213, 232, 0.28);
+    border-radius: 18px;
+    padding: 14px;
+    box-shadow:
+      0 24px 60px rgba(3, 10, 22, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(12px);
+  }
+
+  .console-3d__chrome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 4px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 10px;
+  }
+
+  .console-3d__dots {
+    display: flex;
+    gap: 5px;
+  }
+
+  .console-3d__dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(159, 183, 211, 0.35);
+  }
+
+  .console-3d__dots span:first-child {
+    background: #f07832;
+  }
+
+  .console-3d__dots span:nth-child(2) {
+    background: #36d5e8;
+  }
+
+  .console-3d__title {
+    font-size: 0.7rem;
+    color: #9fb7d3;
+    letter-spacing: 0.06em;
+  }
+
+  .console-3d__status {
+    font-size: 0.68rem;
+    color: #36d5e8;
+    background: rgba(54, 213, 232, 0.14);
+    border: 1px solid rgba(54, 213, 232, 0.3);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+
+  .console-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+  }
+
+  .console-3d__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.76rem;
+    color: #9fb7d3;
+    padding: 10px 4px 2px;
+    margin-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .arc-flow {
+    stroke-dasharray: 10 6;
+    animation: arcDash 3.6s linear infinite;
+  }
+
+  .arc-flow--slow {
+    animation-duration: 5s;
+  }
+
+  .arc-flow--orange {
+    animation-duration: 4.2s;
+  }
+
+  .pulse-ring {
+    animation: nodePulse 2.8s ease-in-out infinite;
+  }
+
+  .core-float {
+    animation: coreBob 5.5s ease-in-out infinite;
+  }
+
+  @keyframes arcDash {
+    from { stroke-dashoffset: 32; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes nodePulse {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 0.9; }
+  }
+
+  @keyframes coreBob {
+    0%, 100% { transform: translate(285px, 204px); }
+    50% { transform: translate(285px, 198px); }
+  }
+</style>

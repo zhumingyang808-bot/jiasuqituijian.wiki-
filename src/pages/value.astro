@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandTable from '../components/BrandTable.astro';
+import { BRANDS } from '../data/brands';
+
+const valueBrands = BRANDS.filter(
+  (b) => b.primaryPlan.billingCycle === 'monthly' && b.primaryMetrics.pricePerGb !== null
+).sort((a, b) => (a.primaryMetrics.pricePerGb ?? 99) - (b.primaryMetrics.pricePerGb ?? 99));
+---
+
+<BaseLayout
+  title="高性价比加速器推荐｜按每 GB 真实单价排序的月付机场对照表"
+  description="严格按「月付实付金额 ÷ 月度可用流量」核算每 GB 成本，横向对比全库明确标注流量的月付加速器，助你避开虚高单价。"
+  canonicalPath="/value/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '加速器推荐', href: '/accelerator/' },
+    { name: '高性价比加速器', href: '/value/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <ol class="breadcrumbs">
+        <li><a href="/">首页</a></li>
+        <li><a href="/accelerator/">加速器推荐</a></li>
+        <li aria-current="page">高性价比加速器</li>
+      </ol>
+
+      <span class="sig-tag sig-tag--orange">SCENARIO · COST PER GB RANKING</span>
+      <h1>高性价比加速器：每 GB 成本同口径排行</h1>
+
+      <div class="answer-box">
+        <span class="answer-box__label">核心结论 · ANSWER-FIRST</span>
+        <p>
+          按当前数据库明确标注流量的月付套餐核算，每 GB 单价最低梯队包括<strong>逐光云（¥0.100/GB）</strong>、<strong>快狸小狸 8 折（¥0.117/GB，含 IEPL 专线）</strong>、<strong>微风乘风（¥0.125/GB，200GB）</strong>、<strong>跨界轻云（¥0.149/GB）</strong>与<strong>光速云（¥0.155/GB）</strong>。未标注流量的品牌已自动排除在本单价榜之外。
+        </p>
+      </div>
+
+      <h2>月付同口径每 GB 单价完整对照（共 {valueBrands.length} 家）</h2>
+      <BrandTable brands={valueBrands} />
+
+      <div class="panel" style="margin-top:24px;">
+        <p style="margin:0;">
+          想叠加节点倍率与个人实际月利用率核算真实支出？直接使用 <a href="/tools/#cost-calculator"><strong>套餐真实成本计算器</strong></a> 或前往 <a href="/compare/"><strong>多品牌横向对比器</strong></a>。
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

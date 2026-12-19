@@ -1,0 +1,67 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandTable from '../components/BrandTable.astro';
+import { getTopSixBrands } from '../data/brands';
+import { SCENARIO_HUBS } from '../data/categories';
+
+const topSix = getTopSixBrands();
+const pillarArticles = (await getCollection('articles')).filter((a) => a.data.category === 'pillar');
+---
+
+<BaseLayout
+  title="加速器推荐指南｜2026 网络加速与机场服务科学选型专题"
+  description="系统拆解网络加速器选型逻辑：从预算区间、月付/年付/不限时计费周期、IEPL/IPLC 专线到 AI 工具与流媒体需求，提供前六名实录对照与深度指南。"
+  canonicalPath="/accelerator/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '加速器推荐', href: '/accelerator/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <ol class="breadcrumbs">
+        <li><a href="/">首页</a></li>
+        <li aria-current="page">加速器推荐</li>
+      </ol>
+
+      <span class="sig-tag">SIG-01 · PILLAR HUB</span>
+      <h1>加速器推荐完整选型专题</h1>
+
+      <div class="answer-box">
+        <span class="answer-box__label">核心结论 · ANSWER-FIRST</span>
+        <p>
+          选对网络加速器的关键不是看广告里的最高带宽数字，而是先明确<strong>月度流量、计费周期与晚高峰稳定性要求</strong>。新手建议先从月付入门档起步（如快狸小狸 8 折 ¥17.60/月 150GB、极连云 ¥18/月 100GB、光年梯 ¥18/月 110GB 或光速云 ¥17/月 110GB），核验本地运营商实际表现后再升级周期。
+        </p>
+      </div>
+
+      <h2>一、编辑精选前六名核心对照</h2>
+      <BrandTable brands={topSix} />
+
+      <h2 style="margin-top:36px;">二、按细分需求进入二级专题</h2>
+      <div class="grid-3">
+        {SCENARIO_HUBS.map((hub) => (
+          <a href={hub.href} class="panel" style="display:block;color:var(--ink-primary);">
+            <span class="mono" style="font-size:0.76rem;color:var(--accent-cyan);font-weight:700;">{hub.badge}</span>
+            <h3 style="margin:6px 0;">{hub.title}</h3>
+            <p style="margin:0;font-size:0.9rem;">{hub.summary}</p>
+          </a>
+        ))}
+      </div>
+
+      {pillarArticles.length > 0 && (
+        <>
+          <h2 style="margin-top:36px;">三、核心支柱深度指南</h2>
+          <div class="grid-2">
+            {pillarArticles.map((post) => (
+              <article class="panel">
+                <h3><a href={`/articles/${post.id}/`}>{post.data.title}</a></h3>
+                <p style="margin:0;font-size:0.92rem;">{post.data.summaryAnswer}</p>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  </section>
+</BaseLayout>

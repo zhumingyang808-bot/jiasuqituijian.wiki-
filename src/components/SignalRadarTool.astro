@@ -1,0 +1,424 @@
+---
+import { BRANDS } from '../data/brands';
+import { AFFILIATE_REL, AFFILIATE_TARGET } from '../data/affiliate';
+import { formatCycleLabel, formatPerGb, formatYuan } from '../lib/pricing';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+
+const radarData = BRANDS.map((b) => ({
+  id: b.id,
+  rank: b.rank,
+  name: b.name,
+  slug: b.slug,
+  tagline: b.tagline,
+  couponCode: b.couponCode || '',
+  url: b.affiliate.url,
+  lineType: b.lineType,
+  aiSupport: b.aiSupport,
+  streamingSupport: b.streamingSupport,
+  hasMonthly: b.hasMonthly,
+  hasYearly: b.hasYearly,
+  hasOnetime: b.hasOnetime,
+  isDedicated: /专线|IEPL|IPLC/.test(b.lineType),
+  primaryPrice: b.primaryMetrics.effectivePrice ?? b.primaryPlan.originalPrice,
+  originalPrice: b.primaryPlan.originalPrice,
+  discounted: Boolean(b.primaryPlan.discountedPrice),
+  cycle: b.primaryPlan.billingCycle,
+  cycleLabel: formatCycleLabel(b.primaryPlan.billingCycle),
+  trafficGb: b.primaryPlan.trafficGb,
+  pricePerGb: b.primaryMetrics.pricePerGb,
+  pricePerGbText: formatPerGb(b.primaryMetrics.pricePerGb),
+  priceText: formatYuan(b.primaryMetrics.effectivePrice ?? b.primaryPlan.originalPrice),
+  scenarios: b.scenarios,
+}));
+---
+
+<div class="radar-workbench panel" id="radar-workbench" data-compact={compact ? 'true' : 'false'}>
+  <div class="radar-head">
+    <div>
+      <span class="sig-tag">TOOL-01 · SIGNAL RADAR</span>
+      <h3>加速器选型雷达</h3>
+      <p>按预算、月度流量、付款周期与场景实时筛选 30 家实录品牌，所有推广入口均保持合规属性。</p>
+    </div>
+    <div class="radar-count mono" id="radar-match-count">已匹配 {radarData.length} 家</div>
+  </div>
+
+  <form class="radar-controls" id="radar-form" aria-label="加速器选型筛选条件">
+    <label class="field">
+      <span>月付预算上限</span>
+      <select id="radar-budget" name="budget">
+        <option value="all">不限预算</option>
+        <option value="20">¥20 / 月以内</option>
+        <option value="25">¥25 / 月以内</option>
+        <option value="30">¥30 / 月以内</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span>最低流量需求</span>
+      <select id="radar-traffic" name="traffic">
+        <option value="0">不限流量</option>
+        <option value="100">≥ 100 GB</option>
+        <option value="140">≥ 140 GB</option>
+        <option value="150">≥ 150 GB</option>
+        <option value="200">≥ 200 GB</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span>付款周期</span>
+      <select id="radar-cycle" name="cycle">
+        <option value="all">全部周期</option>
+        <option value="monthly">支持月付</option>
+        <option value="yearly">支持年付</option>
+        <option value="onetime">支持一次性不限时</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span>核心偏好</span>
+      <select id="radar-feature" name="feature">
+        <option value="all">全部线路与场景</option>
+        <option value="dedicated">优先专线（IEPL/IPLC）</option>
+        <option value="ai">支持 AI 工具</option>
+        <option value="streaming">支持主流流媒体</option>
+        <option value="coupon">含公开优惠码</option>
+      </select>
+    </label>
+
+    <div class="field field-actions">
+      <button type="button" class="btn btn-outline btn-sm" id="radar-reset">重置筛选</button>
+    </div>
+  </form>
+
+  <div class="radar-results" id="radar-results" aria-live="polite">
+    {radarData.slice(0, compact ? 6 : 12).map((item) => (
+      <article class="radar-card">
+        <div class="radar-card__top">
+          <span class="mono radar-rank">#{String(item.rank).padStart(2, '0')}</span>
+          <a href={`/brands/${item.slug}/`} class="radar-name">{item.name}</a>
+          <span class="radar-cycle">{item.cycleLabel}</span>
+        </div>
+        <div class="radar-card__metrics">
+          <strong class="mono radar-price">{item.priceText}</strong>
+          <span class="mono">{item.trafficGb ? `${item.trafficGb} GB` : '见官网'}</span>
+          <span class="mono radar-unit">{item.pricePerGbText}</span>
+        </div>
+        <p class="radar-card__line">{item.lineType}</p>
+        <div class="radar-card__actions">
+          <a href={`/brands/${item.slug}/`} class="btn btn-outline btn-sm">档案评测</a>
+          <a
+            href={item.url}
+            target={AFFILIATE_TARGET}
+            rel={AFFILIATE_REL}
+            class="btn btn-primary btn-sm"
+            data-affiliate-brand={item.id}
+          >
+            前往官网
+          </a>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  {compact && (
+    <div class="radar-foot">
+      <a href="/tools/" class="btn btn-signal btn-sm">打开完整选型工具台</a>
+      <a href="/brands/" class="btn btn-outline btn-sm">浏览全部 30 家品牌库</a>
+    </div>
+  )}
+</div>
+
+<script is:inline define:vars={{ radarData, compact, AFFILIATE_REL, AFFILIATE_TARGET }}>
+  (() => {
+    const form = document.getElementById('radar-form');
+    const resultsEl = document.getElementById('radar-results');
+    const countEl = document.getElementById('radar-match-count');
+    const resetBtn = document.getElementById('radar-reset');
+    if (!form || !resultsEl || !countEl) return;
+
+    const budgetEl = document.getElementById('radar-budget');
+    const trafficEl = document.getElementById('radar-traffic');
+    const cycleEl = document.getElementById('radar-cycle');
+    const featureEl = document.getElementById('radar-feature');
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function render() {
+      const budget = budgetEl.value;
+      const minTraffic = Number(trafficEl.value) || 0;
+      const cycle = cycleEl.value;
+      const feature = featureEl.value;
+
+      const filtered = radarData.filter((item) => {
+        if (budget !== 'all') {
+          const cap = Number(budget);
+          if (item.cycle !== 'monthly' || item.primaryPrice > cap) return false;
+        }
+        if (minTraffic > 0) {
+          if (!item.trafficGb || item.trafficGb < minTraffic) return false;
+        }
+        if (cycle === 'monthly' && !item.hasMonthly) return false;
+        if (cycle === 'yearly' && !item.hasYearly) return false;
+        if (cycle === 'onetime' && !item.hasOnetime) return false;
+
+        if (feature === 'dedicated' && !item.isDedicated) return false;
+        if (feature === 'ai' && !item.aiSupport) return false;
+        if (feature === 'streaming' && !item.streamingSupport) return false;
+        if (feature === 'coupon' && !item.couponCode) return false;
+        return true;
+      });
+
+      countEl.textContent = `已匹配 ${filtered.length} 家`;
+
+      if (filtered.length === 0) {
+        resultsEl.innerHTML =
+          '<div class="radar-empty"><p>当前组合暂无完全匹配的套餐。建议放宽预算或流量条件，或点击「重置筛选」查看全部 30 家品牌。</p></div>';
+        return;
+      }
+
+      const limit = compact ? 6 : 30;
+      resultsEl.innerHTML = filtered
+        .slice(0, limit)
+        .map((item) => {
+          const rankStr = String(item.rank).padStart(2, '0');
+          const trafficText = item.trafficGb ? `${item.trafficGb} GB` : '见官网';
+          const couponBadge = item.couponCode
+            ? `<button type="button" class="coupon-chip" data-copy-code="${escapeHtml(item.couponCode)}">码: ${escapeHtml(item.couponCode)}</button>`
+            : '';
+          return `
+            <article class="radar-card">
+              <div class="radar-card__top">
+                <span class="mono radar-rank">#${rankStr}</span>
+                <a href="/brands/${escapeHtml(item.slug)}/" class="radar-name">${escapeHtml(item.name)}</a>
+                <span class="radar-cycle">${escapeHtml(item.cycleLabel)}</span>
+              </div>
+              <div class="radar-card__metrics">
+                <strong class="mono radar-price">${escapeHtml(item.priceText)}</strong>
+                <span class="mono">${escapeHtml(trafficText)}</span>
+                <span class="mono radar-unit">${escapeHtml(item.pricePerGbText)}</span>
+              </div>
+              <p class="radar-card__line">${escapeHtml(item.lineType)} ${couponBadge}</p>
+              <div class="radar-card__actions">
+                <a href="/brands/${escapeHtml(item.slug)}/" class="btn btn-outline btn-sm">档案评测</a>
+                <a href="${escapeHtml(item.url)}" target="${AFFILIATE_TARGET}" rel="${AFFILIATE_REL}" class="btn btn-primary btn-sm" data-affiliate-brand="${escapeHtml(item.id)}">前往官网</a>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    form.addEventListener('change', render);
+    resetBtn?.addEventListener('click', () => {
+      budgetEl.value = 'all';
+      trafficEl.value = '0';
+      cycleEl.value = 'all';
+      featureEl.value = 'all';
+      render();
+    });
+  })();
+</script>
+
+<style>
+  .radar-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .radar-head h3 {
+    margin: 6px 0 4px;
+  }
+
+  .radar-head p {
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  .radar-count {
+    background: var(--bg-navy);
+    color: #ffffff;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .radar-controls {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 14px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    margin-bottom: 18px;
+  }
+
+  @media (min-width: 640px) {
+    .radar-controls {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .radar-controls {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+      align-items: end;
+    }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .field span {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--ink-secondary);
+  }
+
+  .field select {
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-size: 0.92rem;
+    width: 100%;
+  }
+
+  .radar-results {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  @media (min-width: 720px) {
+    .radar-results {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .radar-results {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .radar-card {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    background: var(--bg-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .radar-card__top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .radar-rank {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent-signal);
+    background: var(--accent-signal-soft);
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+
+  .radar-name {
+    font-weight: 800;
+    color: var(--ink-primary);
+    font-size: 1.02rem;
+  }
+
+  .radar-cycle {
+    margin-left: auto;
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    background: var(--bg-elevated);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .radar-card__metrics {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 8px 10px;
+    background: var(--bg-canvas);
+    border-radius: 6px;
+  }
+
+  .radar-price {
+    font-size: 1.15rem;
+    color: var(--accent-action);
+  }
+
+  .radar-unit {
+    margin-left: auto;
+    font-size: 0.82rem;
+    color: var(--accent-cyan);
+    font-weight: 700;
+  }
+
+  .radar-card__line {
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--ink-secondary);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .radar-card__actions {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .radar-empty {
+    grid-column: 1 / -1;
+    padding: 24px;
+    text-align: center;
+    background: var(--bg-canvas);
+    border-radius: 8px;
+  }
+
+  .radar-foot {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+</style>

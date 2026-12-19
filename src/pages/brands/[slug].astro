@@ -1,0 +1,575 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AffiliateLink from '../../components/AffiliateLink.astro';
+import BrandLogo from '../../components/BrandLogo.astro';
+import { BRANDS, type EnrichedBrand } from '../../data/brands';
+import { getPlanMetrics } from '../../data/plans';
+import { SITE } from '../../data/site';
+import { formatCycleLabel, formatPerGb, formatYuan } from '../../lib/pricing';
+
+export function getStaticPaths() {
+  return BRANDS.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: EnrichedBrand;
+}
+
+const { brand } = Astro.props;
+const monthlyPlans = brand.plans.filter((p) => p.billingCycle === 'monthly');
+const yearlyPlans = brand.plans.filter((p) => p.billingCycle === 'yearly');
+const onetimePlans = brand.plans.filter((p) => p.billingCycle === 'onetime');
+const customPlans = brand.plans.filter((p) => p.billingCycle === 'custom');
+
+const peers = BRANDS.filter((b) => b.id !== brand.id)
+  .sort((a, b) => Math.abs(a.rank - brand.rank) - Math.abs(b.rank - brand.rank))
+  .slice(0, 3);
+
+const faqs = [
+  {
+    q: `${brand.name} 的入门套餐多少钱，计费周期是什么？`,
+    a: `${brand.name} 主力入门方案为「${brand.primaryPlan.name}」，参考价 ${formatYuan(brand.primaryMetrics.effectivePrice ?? brand.primaryPlan.originalPrice)}（${formatCycleLabel(brand.primaryPlan.billingCycle)}）${brand.primaryPlan.trafficGb ? `，包含 ${brand.primaryPlan.trafficGb} GB 流量` : '，具体流量配额以官网结算页为准'}。${brand.couponCode ? `结算时可核验优惠码 ${brand.couponCode}。` : ''}`,
+  },
+  {
+    q: `${brand.name} 支持哪些主流客户端？`,
+    a: `支持 ${brand.clients.join('、')} 等主流代理客户端，购买后在官网后台复制订阅地址即可导入使用。`,
+  },
+  {
+    q: `购买 ${brand.name} 之前应该优先核对哪些信息？`,
+    a: `建议首次入手优先选择短周期月付（若该品牌提供），在真实家庭宽带与手机 5G 晚高峰环境下核实延迟、流媒体/AI 解锁与流量倍率后再决定是否长期续费。`,
+  },
+];
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: `${brand.name}深度评测与套餐价格档案`,
+  description: brand.summary,
+  datePublished: brand.updatedAt,
+  dateModified: brand.updatedAt,
+  author: { '@type': 'Organization', name: SITE.name },
+  publisher: { '@id': `${SITE.url}/#organization` },
+  mainEntityOfPage: `${SITE.url}/brands/${brand.slug}/`,
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title={`${brand.name}评测与套餐价格｜优惠码、线路架构与官网入口 - 加速器推荐`}
+  description={`${brand.name}独立档案与评测：${brand.tagline}。查看月付、年付与一次性套餐明细、每 GB 成本核算、购前核对清单、同类对比与官网注册入口。`}
+  canonicalPath={`/brands/${brand.slug}/`}
+  ogType="article"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '品牌数据库', href: '/brands/' },
+    { name: brand.name, href: `/brands/${brand.slug}/` },
+  ]}
+  schemas={[articleSchema, faqSchema]}
+>
+  <!-- 独立深空品牌 Hero -->
+  <section class="band-space brand-banner">
+    <div class="container">
+      <ol class="breadcrumbs">
+        <li><a href="/">首页</a></li>
+        <li><a href="/brands/">品牌数据库</a></li>
+        <li aria-current="page">{brand.name}</li>
+      </ol>
+
+      <div class="banner-grid">
+        <div>
+          <div class="banner-title-row">
+            <BrandLogo name={brand.name} rank={brand.rank} size={54} />
+            <div>
+              <span class="sig-tag sig-tag--dark">
+                RANK #{String(brand.rank).padStart(2, '0')} {brand.founded ? `· ${brand.founded} 年运营` : '· 品牌档案'}
+              </span>
+              <h1>{brand.name}{brand.englishName ? ` (${brand.englishName})` : ''} 深度评测与套餐档案</h1>
+            </div>
+          </div>
+          <p class="banner-lead">{brand.summary}</p>
+          <div class="banner-actions">
+            <AffiliateLink brandId={brand.id} label={`前往 ${brand.name} 官网入口`} class="btn btn-primary" />
+            <a href="/compare/" class="btn btn-ghost-dark">加入多品牌对比器</a>
+            {brand.couponCode && (
+              <button type="button" class="coupon-chip" data-copy-code={brand.couponCode}>
+                复制优惠码：{brand.couponCode}
+              </button>
+            )}
+          </div>
+          {brand.couponNote && <p class="banner-coupon-note">{brand.couponNote}</p>}
+        </div>
+
+        <dl class="banner-kpi card-glass">
+          <div>
+            <dt>主力档实付参考</dt>
+            <dd class="mono" style="color:#F07832;">{formatYuan(brand.primaryMetrics.effectivePrice ?? brand.primaryPlan.originalPrice)}</dd>
+          </div>
+          <div>
+            <dt>计费周期</dt>
+            <dd>{formatCycleLabel(brand.primaryPlan.billingCycle)}</dd>
+          </div>
+          <div>
+            <dt>主力档流量</dt>
+            <dd class="mono">{brand.primaryPlan.trafficGb ? `${brand.primaryPlan.trafficGb} GB` : '以官网为准'}</dd>
+          </div>
+          <div>
+            <dt>每 GB 成本</dt>
+            <dd class="mono" style="color:#36D5E8;">{formatPerGb(brand.primaryMetrics.pricePerGb)}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <article class="section band-glacier">
+    <div class="container brand-layout">
+      <div class="brand-main">
+        <div class="answer-box">
+          <span class="answer-box__label">核心结论 · 服务定位与适用人群</span>
+          <p>
+            <strong>服务定位：</strong>{brand.tagline}。<strong>最适合人群：</strong>{brand.audience}。主力档「{brand.primaryPlan.name}」采用{formatCycleLabel(brand.primaryPlan.billingCycle)}计费，线路特征为{brand.lineType}。
+          </p>
+        </div>
+
+        <section class="brand-section">
+          <h2>一、核心特点与购买前注意事项</h2>
+          <div class="grid-2">
+            <div class="card-elevated">
+              <h3>主要产品优势</h3>
+              <ul class="clean-list">
+                {brand.highlights.map((h) => <li>{h}</li>)}
+              </ul>
+            </div>
+            <div class="card-elevated">
+              <h3>购前重点核对项</h3>
+              <ul class="clean-list">
+                {brand.considerations.map((c) => <li>{c}</li>)}
+                <li>下单前在官网结算页二次确认当期实付金额、优惠码适用范围及节点实时负载状态。</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="brand-section">
+          <h2>二、完整套餐明细（严格按月付 → 年付 → 一次性分列）</h2>
+          <p>所有价格直接调用全站统一计费引擎，绝不将年付折合月均冒充月付售价；未明确标注流量的档位自动排除每 GB 单价排序。</p>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>套餐名称</th>
+                  <th>周期</th>
+                  <th>实付参考价</th>
+                  <th>流量额度与刷新</th>
+                  <th>每 GB 成本</th>
+                  <th>线路与设备规则</th>
+                </tr>
+              </thead>
+              <tbody>
+                {brand.plans.map((p) => {
+                  const m = getPlanMetrics(p);
+                  return (
+                    <tr>
+                      <td>
+                        <strong>{p.name}</strong>
+                        <div class="cell-sub">{p.positioning}</div>
+                      </td>
+                      <td>{formatCycleLabel(p.billingCycle)}</td>
+                      <td class="mono">
+                        {p.discountedPrice ? (
+                          <>
+                            <strong class="price-hl">{formatYuan(p.discountedPrice)}</strong>
+                            <div class="cell-sub">原价 {formatYuan(p.originalPrice)}</div>
+                          </>
+                        ) : (
+                          <strong>{formatYuan(p.originalPrice)}</strong>
+                        )}
+                      </td>
+                      <td class="mono">
+                        {p.trafficGb ? `${p.trafficGb} GB` : '见官网'}
+                        <div class="cell-sub">{p.resetCycle}</div>
+                      </td>
+                      <td class="mono">{formatPerGb(m.pricePerGb)}</td>
+                      <td>
+                        <div>{p.lineSpec}</div>
+                        <div class="cell-sub">{p.deviceLimit}</div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p class="table-hint">提示：左右滑动查看完整套餐周期与单价。</p>
+
+          <div class="grid-3" style="margin-top:18px;">
+            <div class="panel">
+              <h3>月付套餐</h3>
+              {monthlyPlans.length > 0 ? (
+                <ul class="clean-list">
+                  {monthlyPlans.map((p) => (
+                    <li>
+                      <strong>{p.name}</strong>：{formatYuan(p.discountedPrice ?? p.originalPrice)}/月
+                      {p.trafficGb ? `（${p.trafficGb}GB）` : ''}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p class="cell-sub">当前资料未收录独立月付档位，请以官网最新套餐页为准。</p>
+              )}
+            </div>
+            <div class="panel">
+              <h3>年付套餐</h3>
+              {yearlyPlans.length > 0 ? (
+                <ul class="clean-list">
+                  {yearlyPlans.map((p) => {
+                    const eff = p.discountedPrice ?? p.originalPrice;
+                    return (
+                      <li>
+                        <strong>{p.name}</strong>：{formatYuan(eff)}/年（折合月均 {formatYuan(eff / 12)}/月，按年一次支付）
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p class="cell-sub">当前资料以月付或一次性档为主，如需长期周期可在官网结算页核对。</p>
+              )}
+            </div>
+            <div class="panel">
+              <h3>一次性不限时与定制</h3>
+              {[...onetimePlans, ...customPlans].length > 0 ? (
+                <ul class="clean-list">
+                  {[...onetimePlans, ...customPlans].map((p) => (
+                    <li>
+                      <strong>{p.name}</strong>：{formatYuan(p.discountedPrice ?? p.originalPrice)}
+                      {p.trafficGb ? ` · ${p.trafficGb}GB` : ''}（{p.validity}）
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p class="cell-sub">当前未收录一次性不限时流量包。</p>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <section class="brand-section">
+          <h2>三、节点地区、线路协议与客户端支持</h2>
+          <div class="panel">
+            <dl class="spec-grid">
+              <div>
+                <dt>线路架构</dt>
+                <dd>{brand.lineType}</dd>
+              </div>
+              <div>
+                <dt>协议支持</dt>
+                <dd>{brand.protocols.join(' / ')}</dd>
+              </div>
+              <div>
+                <dt>节点覆盖</dt>
+                <dd>{brand.regions.join('、')}</dd>
+              </div>
+              <div>
+                <dt>兼容客户端</dt>
+                <dd>{brand.clients.join('、')}</dd>
+              </div>
+              <div>
+                <dt>核心适用场景</dt>
+                <dd>{brand.scenarios.join(' · ')}</dd>
+              </div>
+              <div>
+                <dt>设备数量限制</dt>
+                <dd>{brand.primaryPlan.deviceLimit}</dd>
+              </div>
+              <div>
+                <dt>节点流量倍率</dt>
+                <dd>{brand.primaryPlan.multiplier ? `${brand.primaryPlan.multiplier} 倍（以官网实时节点标注为准）` : '以官网实时节点标注为准'}</dd>
+              </div>
+              <div>
+                <dt>退款与售后条款</dt>
+                <dd>数字化订阅服务，具体退款与重置规则以官网实时条款为准</dd>
+              </div>
+              <div>
+                <dt>资料核验日期</dt>
+                <dd class="mono">{brand.updatedAt}</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+
+        <section class="brand-section">
+          <h2>四、套餐选择分析与同类品牌横向对照</h2>
+          <div class="panel" style="margin-bottom:16px;">
+            <p>
+              针对 <strong>{brand.name}</strong> 的选档策略：如果你是首次体验，优先以主力档「{brand.primaryPlan.name}」验证自家宽带与手机 5G 的晚高峰连通表现；若想精确核算叠加倍率与实际利用率后的每 GB 成本，可直接代入 <a href="/tools/#cost-calculator">套餐真实成本计算器</a>。
+            </p>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>对比品牌</th>
+                  <th>编辑顺位</th>
+                  <th>代表套餐</th>
+                  <th>实付参考价</th>
+                  <th>流量 / 周期</th>
+                  <th>每 GB 成本</th>
+                  <th>直达</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="background:#eef5ff;">
+                  <td><strong>{brand.name}（当前）</strong></td>
+                  <td class="mono">#{String(brand.rank).padStart(2, '0')}</td>
+                  <td>{brand.primaryPlan.name}</td>
+                  <td class="mono price-hl">{formatYuan(brand.primaryMetrics.effectivePrice ?? brand.primaryPlan.originalPrice)}</td>
+                  <td class="mono">{brand.primaryPlan.trafficGb ? `${brand.primaryPlan.trafficGb}GB` : '见官网'} · {formatCycleLabel(brand.primaryPlan.billingCycle)}</td>
+                  <td class="mono">{formatPerGb(brand.primaryMetrics.pricePerGb)}</td>
+                  <td><AffiliateLink brandId={brand.id} label="官网" /></td>
+                </tr>
+                {peers.map((peer) => (
+                  <tr>
+                    <td><a href={`/brands/${peer.slug}/`}><strong>{peer.name}</strong></a></td>
+                    <td class="mono">#{String(peer.rank).padStart(2, '0')}</td>
+                    <td>{peer.primaryPlan.name}</td>
+                    <td class="mono">{formatYuan(peer.primaryMetrics.effectivePrice ?? peer.primaryPlan.originalPrice)}</td>
+                    <td class="mono">{peer.primaryPlan.trafficGb ? `${peer.primaryPlan.trafficGb}GB` : '见官网'} · {formatCycleLabel(peer.primaryPlan.billingCycle)}</td>
+                    <td class="mono">{formatPerGb(peer.primaryMetrics.pricePerGb)}</td>
+                    <td><a href={`/brands/${peer.slug}/`} class="btn btn-outline btn-sm">看档案</a></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="table-hint">提示：左右滑动查看完整同类对比。</p>
+        </section>
+
+        <section class="brand-section">
+          <h2>五、{brand.name} 独立常见问题</h2>
+          <div class="faq-list">
+            {faqs.map((item, idx) => (
+              <details class="faq-item" open={idx === 0}>
+                <summary>{item.q}</summary>
+                <div class="faq-item__body">{item.a}</div>
+              </details>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <aside class="brand-aside">
+        <div class="card-elevated aside-sticky">
+          <span class="sig-tag sig-tag--orange">快速决策面板</span>
+          <h3>{brand.name} 档案摘要</h3>
+          <dl class="aside-dl">
+            <div>
+              <dt>编辑顺位</dt>
+              <dd class="mono">#{brand.rank} / {BRANDS.length}</dd>
+            </div>
+            <div>
+              <dt>主力参考价</dt>
+              <dd class="mono price-hl">{formatYuan(brand.primaryMetrics.effectivePrice ?? brand.primaryPlan.originalPrice)}</dd>
+            </div>
+            <div>
+              <dt>计费周期</dt>
+              <dd>{formatCycleLabel(brand.primaryPlan.billingCycle)}</dd>
+            </div>
+            <div>
+              <dt>每 GB 单价</dt>
+              <dd class="mono">{formatPerGb(brand.primaryMetrics.pricePerGb)}</dd>
+            </div>
+            <div>
+              <dt>优惠码</dt>
+              <dd class="mono">{brand.couponCode || '暂无公开码'}</dd>
+            </div>
+          </dl>
+          <AffiliateLink brandId={brand.id} label={`前往 ${brand.name} 官网`} class="btn btn-primary" />
+          <a href="/ranking/" class="btn btn-outline btn-sm">返回 30 家排行榜</a>
+          <a href="/tutorials/" class="btn btn-outline btn-sm">查看订阅导入教程</a>
+        </div>
+      </aside>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .brand-banner {
+    padding-block: 30px 38px;
+  }
+
+  .banner-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 22px;
+    align-items: center;
+  }
+
+  @media (min-width: 960px) {
+    .banner-grid {
+      grid-template-columns: 1.45fr 1fr;
+      gap: 32px;
+    }
+  }
+
+  .banner-title-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  .banner-title-row h1 {
+    margin: 6px 0 0;
+    font-size: clamp(1.48rem, 2.6vw, 2.15rem);
+  }
+
+  .banner-lead {
+    font-size: 0.98rem;
+    color: #c2d5eb;
+    margin-bottom: 18px;
+  }
+
+  .banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .banner-coupon-note {
+    margin: 10px 0 0;
+    font-size: 0.84rem;
+    color: #9fb7d3;
+  }
+
+  .banner-kpi {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+  }
+
+  .banner-kpi dt {
+    font-size: 0.74rem;
+    color: #9fb7d3;
+  }
+
+  .banner-kpi dd {
+    margin: 3px 0 0;
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .brand-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (min-width: 1024px) {
+    .brand-layout {
+      grid-template-columns: minmax(0, 1fr) 310px;
+    }
+  }
+
+  .brand-section {
+    margin-top: 34px;
+  }
+
+  .clean-list {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: var(--ink-secondary);
+  }
+
+  .clean-list li {
+    margin-bottom: 8px;
+  }
+
+  .cell-sub {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  .price-hl {
+    color: var(--accent-action);
+    font-weight: 800;
+  }
+
+  .spec-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin: 0;
+  }
+
+  @media (min-width: 640px) {
+    .spec-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .spec-grid dt {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .spec-grid dd {
+    margin: 3px 0 0;
+    color: var(--ink-primary);
+    font-weight: 600;
+  }
+
+  .aside-sticky {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  @media (min-width: 1024px) {
+    .aside-sticky {
+      position: sticky;
+      top: 86px;
+    }
+  }
+
+  .aside-dl {
+    margin: 0;
+    display: grid;
+    gap: 8px;
+  }
+
+  .aside-dl > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 0.88rem;
+  }
+
+  .aside-dl dt {
+    color: var(--ink-muted);
+  }
+
+  .aside-dl dd {
+    margin: 0;
+    font-weight: 700;
+  }
+</style>

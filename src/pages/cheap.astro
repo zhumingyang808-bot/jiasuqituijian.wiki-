@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandTable from '../components/BrandTable.astro';
+import { BRANDS } from '../data/brands';
+
+const cheapBrands = BRANDS.filter((b) => {
+  const eff = b.primaryMetrics.effectivePrice ?? b.primaryPlan.originalPrice;
+  return b.primaryPlan.billingCycle === 'monthly' && eff <= 20;
+});
+---
+
+<BaseLayout
+  title="便宜加速器推荐｜¥20 以内高性价比月付机场套餐汇总与避坑指南"
+  description="精选实付 ¥20/月以内的网络加速与机场入门套餐，统一核算每 GB 成本，说明低预算选型中的流量倍率、晚高峰负载与月付试错策略。"
+  canonicalPath="/cheap/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '加速器推荐', href: '/accelerator/' },
+    { name: '便宜加速器', href: '/cheap/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <ol class="breadcrumbs">
+        <li><a href="/">首页</a></li>
+        <li><a href="/accelerator/">加速器推荐</a></li>
+        <li aria-current="page">便宜加速器</li>
+      </ol>
+
+      <span class="sig-tag sig-tag--cyan">SCENARIO · BUDGET ≤ ¥20/月</span>
+      <h1>便宜加速器推荐（月付 ¥20 以内实录）</h1>
+
+      <div class="answer-box">
+        <span class="answer-box__label">核心结论 · ANSWER-FIRST</span>
+        <p>
+          在 ¥20/月以内预算区间内，当前数据库共有 <strong>{cheapBrands.length} 家</strong>明确月付方案。兼顾 IEPL 专线与 150GB 均衡容量可优先关注<strong>快狸小狸（优惠码 kl888 折后 ¥17.60/月）</strong>；追求极致原价单价可对照<strong>逐光云（¥15/月 150GB）</strong>、<strong>光速云（¥17/月 110GB）</strong>、<strong>光年梯（¥18/月 110GB）</strong>与<strong>极连云（¥18/月 100GB）</strong>。
+        </p>
+      </div>
+
+      <h2>一、月付 ¥20 以内品牌全量实录</h2>
+      <BrandTable brands={cheapBrands} />
+
+      <div class="panel prose" style="margin-top:32px;max-width:none;">
+        <h2>二、挑选便宜加速器的三条实用核验标准</h2>
+        <ol>
+          <li><strong>区分月付实价与年付折算价：</strong>部分年付套餐折合每月看似只需 7–8 元（例如快狸森狸年付 8 折 ¥96/年、光年梯年付 ¥89/年），但首次需一次支付全年费用。预算紧张且首次体验时，应优先对比真实月付实付金额。</li>
+          <li><strong>核查实际倍率而非只看标称 GB：</strong>标称 150GB 但高频节点按 2 倍扣费的套餐，真实可用流量仅 75GB。快狸全节点 1 倍倍率，核算真实单价时更有优势。</li>
+          <li><strong>低价月付配一条不限时备用包：</strong>如果日常以轻度办公为主，可以用一家 15–20 元月付主力配合一份百元级不限时包作为应急冗余，比盲目追求超低价年付更稳妥。</li>
+        </ol>
+        <p>相关专题：<a href="/value/">高性价比加速器单价榜</a> · <a href="/monthly/">月付加速器精选</a> · <a href="/tools/">使用成本计算器自算单价</a></p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

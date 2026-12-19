@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="网站更新记录｜加速器推荐（jiasuqituijian.wiki）"
+  description="记录加速器推荐品牌数据库维护、套餐价格修订、工具上线与知识文章更新历史。"
+  canonicalPath="/changelog/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '更新记录', href: '/changelog/' },
+  ]}
+>
+  <section class="section">
+    <div class="container">
+      <ol class="breadcrumbs">
+        <li><a href="/">首页</a></li>
+        <li aria-current="page">更新记录</li>
+      </ol>
+
+      <span class="sig-tag">CHANGELOG</span>
+      <h1>网站与品牌数据库更新记录</h1>
+
+      <div class="panel prose" style="max-width:none;">
+        <h2>2026-12-19 · V1.0 旗舰版发布准备</h2>
+        <ul>
+          <li>完成「高速信号实验室 · Signal Navigator」独立视觉体系与响应式多端架构搭建。</li>
+          <li>建立统一品牌与套餐数据源，完整收录 30 家网络加速与机场品牌档案（固定编辑前六名：快狸、极连云、光年梯、大佬云、光速云、暮光加速）。</li>
+          <li>上线 4 款在线决策工具：加速器选型雷达、多品牌横向对比器、套餐真实成本计算器、六步网络问题排查仪。</li>
+          <li>完成全站核心支柱指南、VPN 对比、客户端百科、网络技术解析与故障排查独立知识库文章。</li>
+          <li>完成全站外部商业推广链接属性统一规范化及 Pagefind 全文搜索索引集成。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

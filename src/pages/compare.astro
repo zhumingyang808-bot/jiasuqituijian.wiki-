@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CompareTool from '../components/CompareTool.astro';
+import CostCalculatorTool from '../components/CostCalculatorTool.astro';
+---
+
+<BaseLayout
+  title="加速器套餐对比中心｜30 家机场多品牌横向比较与单价核算"
+  description="自由勾选最多 4 家网络加速与机场品牌横向对比月付价格、年付折合、一次性不限时包、每 GB 成本、线路架构与客户端支持。"
+  canonicalPath="/compare/"
+  breadcrumbs={[
+    { name: '首页', href: '/' },
+    { name: '套餐对比', href: '/compare/' },
+  ]}
+>
+  <section class="band-space" style="padding-block:34px 40px;">
+    <div class="container">
+      <ol class="breadcrumbs">
+        <li><a href="/">首页</a></li>
+        <li aria-current="page">套餐对比</li>
+      </ol>
+      <span class="sig-tag sig-tag--dark">SIG-03 · MULTI-BRAND COMPARISON MATRIX</span>
+      <h1 style="margin:10px 0 10px;">加速器套餐对比中心</h1>
+      <p style="max-width:66ch;margin:0;">
+        直接调用 30 家品牌统一数据库，月付、年付折合月均与一次性总价严格分列，杜绝跨周期混排误判。
+      </p>
+    </div>
+  </section>
+
+  <section class="section band-glacier">
+    <div class="container">
+      <CompareTool />
+    </div>
+  </section>
+
+  <section class="section band-editorial">
+    <div class="container">
+      <CostCalculatorTool />
+    </div>
+  </section>
+</BaseLayout>

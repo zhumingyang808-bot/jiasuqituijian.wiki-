@@ -12,8 +12,10 @@ const env = {
   ASTRO_OUT_DIR: `./${outDir}`,
 };
 
+const npxBin = process.platform === 'win32' ? 'npx.cmd' : 'npx';
+
 console.log(`[build] Starting Astro build (${mode}) -> ./${outDir} (PUBLIC_INDEXABLE=${env.PUBLIC_INDEXABLE})`);
-execSync('npx.cmd astro build', { stdio: 'inherit', env });
+execSync(`${npxBin} astro build`, { stdio: 'inherit', env });
 
 const robotsPath = path.resolve(outDir, 'robots.txt');
 if (isProd) {
@@ -39,5 +41,5 @@ if (isProd) {
 }
 
 console.log(`[build] Running Pagefind indexing on ./${outDir}...`);
-execSync(`npx.cmd pagefind --site ${outDir}`, { stdio: 'inherit', env });
+execSync(`${npxBin} pagefind --site ${outDir}`, { stdio: 'inherit', env });
 console.log(`[build] Completed ${mode} build successfully.`);
